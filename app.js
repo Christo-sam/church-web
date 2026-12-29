@@ -43,13 +43,13 @@ if (family) {
 }
 if (q('.front')) {
   const links = [...document.querySelectorAll('#links a')]
-  const sections = links.map(link => q(link.hash || '#gallery'))
+  const sections = [...document.querySelectorAll('main > section')]
   let active, pending = false
   function highlight() {
     pending = false
     const marker = q('header').offsetHeight + window.innerHeight * .28
     const index = sections.findLastIndex(section => section.getBoundingClientRect().top <= marker)
-    const current = links[index]
+    const current = links.find(link => (link.hash || '#gallery') === '#' + sections[index]?.id)
     if (current === active) return
     links.forEach(link => link.removeAttribute('aria-current'))
     current?.setAttribute('aria-current','location')
@@ -111,7 +111,7 @@ if ('IntersectionObserver' in window) {
   const motion = matchMedia('(prefers-reduced-motion: no-preference)')
   const seen = new WeakSet()
   const targets = () => document.querySelectorAll(
-    '#about img, #gathering img, .split > div > :is(.label,h2,p,a,details), #sermons > .label, #sermons h2, .sermon-card, footer .declaration, .foot-links > div'
+    '#about img, #gathering img, .split > div > :is(.label,h2,p,a,details), #sermons > .label, #sermons h2, #new-to-indore > div, #upcoming-events > *, .sermon-card, footer .declaration, .foot-links > div'
   )
   const entrances = new IntersectionObserver(entries => {
     if (!motion.matches) return
