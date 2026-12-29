@@ -500,13 +500,24 @@ body:has(dialog[open]){overflow:hidden}
 #meeting{
   width:min(92vw,1000px);max-width:92vw;max-height:90dvh;
   padding:0;color:#fffdf8;background:#142d24;
-  box-shadow:0 24px 80px #0005;overscroll-behavior:contain
+  border:1px solid #ffffff38;
+  box-shadow:inset 0 1px 0 #ffffff21,0 24px 80px #0005;overscroll-behavior:contain
 }
 #meeting[open]{
   display:flex;flex-direction:column;justify-content:center;
   min-height:min(76dvh,720px);padding:76px clamp(22px,6vw,90px) 60px
 }
-#meeting::backdrop{background:#071611a6;backdrop-filter:blur(6px)}
+#meeting::backdrop{background:#07161185;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+  #meeting{
+    background:linear-gradient(135deg,rgba(41,72,60,.72),rgba(12,36,28,.85));
+    -webkit-backdrop-filter:blur(22px) saturate(120%);
+    backdrop-filter:blur(22px) saturate(120%)
+  }
+}
+@media (prefers-reduced-transparency:reduce){
+  #meeting{background:#142d24}
+}
 #meeting form{position:absolute;top:16px;right:16px}
 #meeting button{display:grid;place-items:center;width:44px;height:44px;border:1px solid #fff8;border-radius:50%;font:300 30px/1 Arial}
 #meeting button:is(:hover,:focus-visible){background:var(--gold);color:#142d24}
