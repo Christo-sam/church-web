@@ -28,4 +28,4 @@ To add a gallery photo, upload it to `photos/`, copy a photo link and its image 
 
 From the project root run `python3 -m http.server 8000` and visit [localhost](http://localhost:8000/). No build step is needed.
 
-For continuous publishing, link the repository to the existing Netlify project `elshaddaichurchofgod`, select `main`, leave the build command blank and set the publish directory to `.`. Until linked, GitHub changes alone do not update the live site.
+Netlify publishes the repository root automatically after a push or merge to `main`. Check [deployment status](https://app.netlify.com/projects/elshaddaichurchofgod/deploys) before reviewing the [live site](https://elshaddaichurchofgod.netlify.app/). Keep private files and credentials out of this public repository.
