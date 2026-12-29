@@ -278,3 +278,14 @@ if(viewer){
       {duration:380,easing:'ease-out'})
   })
 }
+
+const sundayMeeting = document.getElementById('meeting')
+if (sundayMeeting) {
+  document.querySelector('[aria-controls="meeting"]').addEventListener('click', () => sundayMeeting.showModal())
+  sundayMeeting.addEventListener('click', event => {
+    if (event.target !== sundayMeeting) return
+    const box = sundayMeeting.getBoundingClientRect()
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) sundayMeeting.close()
+  })
+}

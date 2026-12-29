@@ -492,3 +492,38 @@ body:has(dialog[open]){overflow:hidden}
 .event-controls svg{width:36px;stroke:currentColor;fill:none;stroke-width:2}
 #event-slide{display:grid;overflow:hidden}
 #event-slide>*{grid-area:1/1;min-width:0}
+
+/* Sunday service schedule */
+.sunday-actions{display:flex;align-items:center;flex-wrap:wrap;gap:16px 26px}
+.sunday-actions a.pill{background:transparent;border:1px solid currentColor;color:white}
+.sunday-actions a.pill:is(:hover,:focus-visible,:active){color:#191815}
+#meeting{
+  width:min(92vw,1000px);max-width:92vw;max-height:90dvh;
+  padding:0;color:#fffdf8;background:#142d24;
+  box-shadow:0 24px 80px #0005;overscroll-behavior:contain
+}
+#meeting[open]{
+  display:flex;flex-direction:column;justify-content:center;
+  min-height:min(76dvh,720px);padding:76px clamp(22px,6vw,90px) 60px
+}
+#meeting::backdrop{background:#071611a6;backdrop-filter:blur(6px)}
+#meeting form{position:absolute;top:16px;right:16px}
+#meeting button{display:grid;place-items:center;width:44px;height:44px;border:1px solid #fff8;border-radius:50%;font:300 30px/1 Arial}
+#meeting button:is(:hover,:focus-visible){background:var(--gold);color:#142d24}
+#meeting h2{font:400 clamp(2.35rem,5.6vw,5.3rem)/1.04 Georgia,serif;letter-spacing:-.045em;margin:0 0 5%;padding-bottom:5%;border-bottom:1px solid #fff4}
+#meeting em{display:block;color:var(--gold)}
+#meeting h3{font:600 .86rem/1.5 Arial;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 12px}
+#meeting dl,#meeting dd{margin:0}
+#meeting dl>div{display:grid;grid-template-columns:5.4em 1fr;gap:1em;padding:16px 0;font:400 clamp(1.25rem,2.6vw,2.15rem)/1.25 Georgia,serif}
+#meeting dl>div+div{border-top:1px solid #fff2}
+#meeting dt{font-variant-numeric:tabular-nums}
+@media(max-width:560px){
+  #meeting dl>div{grid-template-columns:1fr;gap:6px}
+  #meeting dt{font:600 .95rem/1.4 Arial;color:#d2ddd5}
+  #meeting h2{margin-bottom:26px;padding-bottom:26px}
+  .sunday-actions .pill{padding-inline:20px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #meeting[open]{animation:meeting-in .32s ease-out}
+  @keyframes meeting-in{from{opacity:0;transform:translateY(10px) scale(.98)}}
+}
