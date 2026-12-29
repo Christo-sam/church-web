@@ -6,11 +6,41 @@ function menu(open){
 }
 document.addEventListener('click',e=>menu(e.target===q('#menu')&&!q('#links').classList.contains('open')))
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)})
-document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>{
- const second=q('#home').classList.toggle('second')
- q('.heroImage').src=second?'photos/garden.webp':'photos/family.webp'
- q('.heroImage').alt=second?'Church friends in the garden':'The ElShaddai congregation gathered for a group portrait'
-})
+const family = q('.welcome img.heroImage')
+if (family) {
+  // Stack both portraits in the same responsive frame so reversing a fade is seamless.
+  const frame = document.createElement('div')
+  frame.className = family.className
+  frame.style.cssText = 'position:relative;overflow:hidden'
+  const garden = new Image()
+  garden.alt = 'Church friends in the garden'
+  garden.setAttribute('aria-hidden','true')
+  garden.style.opacity = '0'
+  family.replaceWith(frame)
+  family.classList.remove('heroImage')
+  for (const photo of [family, garden]) {
+    Object.assign(photo.style, {position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'contain'})
+    frame.append(photo)
+  }
+  garden.src = 'photos/garden.webp'
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  let requested = false
+  function showPhoto() {
+    if (!garden.naturalWidth) return
+    garden.style.transition = reduced.matches ? 'none' : 'opacity 650ms ease-in-out'
+    garden.style.opacity = requested ? '1' : '0'
+    family.setAttribute('aria-hidden', String(requested))
+    garden.setAttribute('aria-hidden', String(!requested))
+    q('#home').classList.toggle('second', requested)
+  }
+  garden.addEventListener('load', showPhoto)
+  document.querySelectorAll('.switch button').forEach(button => {
+    button.addEventListener('click', () => {
+      requested = !requested
+      showPhoto()
+    })
+  })
+}
 if (q('.front')) {
   const links = [...document.querySelectorAll('#links a')]
   const sections = links.map(link => q(link.hash || '#gallery'))
