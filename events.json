@@ -5,14 +5,14 @@
     "end": "2027-01-01T00:00",
     "image": "/photos/new-year.webp",
     "url": "https://maps.app.goo.gl/4JzA8i3YwSrkk5Y79?g_st=ic",
-    "visible": false
+    "visible": true
   },
   {
-    "title": "Stay Tuned with us! 😉",
+    "title": "Friday Fasting Prayer",
     "start": "2026-12-29T21:36",
     "end": "2028-12-29T21:37",
     "url": "",
-    "visible": false,
-    "image": ""
+    "visible": true,
+    "image": "/photos/event-a9f342a4-1271-43a1-85f0-6e12bc0a78ae.jpg"
   }
 ]
