@@ -1,1 +1,31 @@
-# church-web
+# ElShaddai Church of God Foundations
+
+[Live website](https://elshaddaichurchofgod.netlify.app/) · Indore, India
+
+## Editing the website
+
+| To change | Edit |
+|---|---|
+| Welcome, Sunday service and location | `index.html` |
+| Home Groups | `home-groups/index.html` |
+| Photos and their descriptions | `gallery/index.html` and `photos/` |
+| Contact form | `reach-out/index.html` |
+| Sermons, Gmail drafts and gallery controls | `app.js` |
+| Fonts, colours, layout and animation | `style.css` |
+| Church logo | `emblem.svg` |
+
+The header and footer appear in each of the four HTML files. Keep shared links consistent across all four.
+
+## Changing photos
+
+The main group photo is `photos/family.webp`. The alternate portrait and background use `photos/garden.webp`. Both use a 4:3 aspect ratio.
+
+To replace an image in GitHub, open its folder, choose **Add file → Upload files**, upload the new photo with the same filename and format, then commit. Use photos approved for public sharing.
+
+To add a gallery photo, upload it to `photos/`, copy a photo link and its image tag inside `gallery/index.html`, then update the link, image path, width, height and descriptions. The viewer picks up the new photo automatically.
+
+## Preview and publish
+
+From the project root run `python3 -m http.server 8000` and visit [localhost](http://localhost:8000/). No build step is needed.
+
+For continuous publishing, link the repository to the existing Netlify project `elshaddaichurchofgod`, select `main`, leave the build command blank and set the publish directory to `.`. Until linked, GitHub changes alone do not update the live site.
