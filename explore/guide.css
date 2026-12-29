@@ -11,10 +11,9 @@
 .places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 2.4vw}
 .places article{display:flex;flex-direction:column;position:relative;background:#fffdf8;overflow:hidden;border-radius:14px;box-shadow:0 5px 18px #26342514;--inset:clamp(18px,1.8vw,30px)}
 .scene{filter:saturate(.42);aspect-ratio:16/9;background-image:url('/explore/places.webp');background-size:306% 306%;background-position:var(--x,0.5%) var(--y,0.5%)}
-.scene-1,.scene-4,.scene-7{--x:50%}
+.scene-1,.scene-4{--x:50%}
 .scene-2,.scene-5{--x:99.5%}
 .scene-3,.scene-4,.scene-5{--y:50%}
-.scene-6,.scene-7{--y:99.5%}
 .places h3{font:500 clamp(1.6rem,2.25vw,2.7rem)/1.1 Georgia,serif;letter-spacing:-.035em;color:#19382c;margin:24px var(--inset) 0}
 .places p{font-size:1rem;margin:14px var(--inset) 28px}
 .directions{margin:auto var(--inset) 22px;border-top:1px solid #243f332b;padding-top:16px;display:flex;align-items:end;justify-content:space-between;gap:14px}
@@ -31,4 +30,4 @@
 
 .guide-wrap h1 em{color:#486052}
 .places article:focus-within{outline:2px solid #86511e;outline-offset:4px}
-.lake-photo{display:block;width:100%;object-fit:cover;object-position:center 44%;background:none;filter:saturate(.72)}
+.place-photo{display:block;width:100%;object-fit:cover;object-position:center 44%;background:none;filter:saturate(.72)}
