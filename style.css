@@ -186,7 +186,7 @@ h1{font-size:clamp(4.4rem,17vw,6.6rem)}
 footer {
   background: #485340;
   color: #fffaf0;
-  padding: clamp(64px,6vw,126px) 6vw;
+  padding: clamp(48px,4vw,100px) 6vw;
   display:grid;
   grid-template-columns: 55% 41%;
   justify-content:space-between;
@@ -194,15 +194,31 @@ footer {
 }
 .declaration {
   margin:0 0 0 calc(clamp(12px, 2vw, 42px) - 6vw);
-  font: 700 9.6vw/.92 Arial, sans-serif;
+  position:relative;
+  isolation:isolate;
+  font: 700 8.55vw/1 Arial, sans-serif;
   letter-spacing:-.015em;
 }
 .declaration span,.declaration em {display:block}
 .declaration em {
-  font:400 1.12em/.88 'ElShaddai Gospel', Georgia, serif;
+  font:400 1.68em/.94 'ElShaddai Gospel', Georgia, serif;
   letter-spacing:.045em;
 }
-.declaration span:last-child{margin-top:.045em}
+.declaration span{margin-top:.14em;white-space:nowrap}
+.declaration::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:2.25em;
+  height:3.3em;
+  background:#fffaf0;
+  opacity:.05;
+  clip-path:polygon(43% 0,57% 0,57% 26%,100% 26%,100% 36%,57% 36%,57% 100%,43% 100%,43% 36%,0 36%,0 26%,43% 26%);
+}
 .foot-links {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -233,7 +249,7 @@ footer {
 .copyright{line-height:1.65;align-self:start;max-width:23ch}
 @media(max-width:960px){
   footer{grid-template-columns:1fr;gap:64px;padding:64px var(--pad) 48px}
-  .declaration{font-size:17vw;margin-left:calc(clamp(12px, 2vw, 42px) - var(--pad))}
+  .declaration{font-size:15.75vw;margin-left:calc(clamp(12px, 2vw, 42px) - var(--pad))}
   .foot-links{column-gap:5vw;row-gap:38px}
   .foot-links a{min-height:44px}
 }
