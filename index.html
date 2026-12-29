@@ -10,7 +10,7 @@
 <body class="front">
 <header>
 <a class="brand" href="#home"><img src="emblem.svg" width="62" height="62" alt=""><span>ElShaddai <small>Church of God Foundations</small></span></a>
-<nav id="links"><a href="#home">Home</a><a href="#about">About Us</a><a href="#sundays">Sundays</a><a href="#community">Community</a><a href="#sermons">Sermons</a><a href="/gallery/">Gallery</a></nav>
+<nav id="links"><a aria-current="location" href="#home">Home</a><a href="#about">About Us</a><a href="#sundays">Sundays</a><a href="#community">Community</a><a href="#sermons">Sermons</a><a href="/gallery/">Gallery</a></nav>
 <a class="pill outline contact" href="/reach-out/">Get in Touch</a>
 <button id="menu" aria-controls="links" aria-expanded="false" aria-label="Toggle menu">☰</button>
 </header>
@@ -24,7 +24,7 @@
 <div class="label">Welcome to ElShaddai Church of God Foundations</div>
 <h1>A place to<br><em>belong.</em></h1>
 <p>We’re a church family in Indore learning to follow Jesus, love one another and serve our city.</p>
-<div class="actions"><a href="#sundays" class="pill">Plan a Visit</a><a class="explore" href="https://www.youtube.com/watch?v=ky6bRa-EJP0&amp;list=PLmqQa_gW7H2YxyZMjT7MHxIh9GxxK-1AP" target="_blank" rel="noopener">Latest Sermon</a></div>
+<div class="actions"><a href="#sundays" class="pill">Plan a Visit</a><a class="explore" id="latest-sermon" href="https://www.youtube.com/playlist?list=PLmqQa_gW7H2YxyZMjT7MHxIh9GxxK-1AP" target="_blank" rel="noopener">Latest Sermon</a></div>
 </div>
 </div>
 <div class="base">
@@ -51,23 +51,16 @@
 <section id="sermons">
   <div class="label">Sermons</div>
   <h2>From the <em>Word.</em></h2>
-  <div id="messages">
-    <a class="sermon-card" href="https://www.youtube.com/watch?v=ky6bRa-EJP0&amp;list=PLmqQa_gW7H2YxyZMjT7MHxIh9GxxK-1AP" target="_blank" rel="noopener">
-      <span class="sermon-image"><img src="https://i.ytimg.com/vi/ky6bRa-EJP0/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"></span>
-      <span class="sermon-caption"><strong>Sunday Worship</strong>17 March 2024</span>
-      <span class="watch">Watch on YouTube <span aria-hidden="true">↗︎</span></span>
-    </a>
-    <a class="sermon-card" href="https://www.youtube.com/watch?v=jj-HRNvjk7U&amp;list=PLmqQa_gW7H2YxyZMjT7MHxIh9GxxK-1AP" target="_blank" rel="noopener">
-      <span class="sermon-image"><img src="https://i.ytimg.com/vi/jj-HRNvjk7U/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"></span>
-      <span class="sermon-caption"><strong>Sunday Worship</strong>3 February 2024</span>
-      <span class="watch">Watch on YouTube <span aria-hidden="true">↗︎</span></span>
-    </a>
-    <a class="sermon-card" href="https://www.youtube.com/watch?v=zYi4OMMbA-I&amp;list=PLmqQa_gW7H2YxyZMjT7MHxIh9GxxK-1AP" target="_blank" rel="noopener">
-      <span class="sermon-image"><img src="https://i.ytimg.com/vi/zYi4OMMbA-I/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"></span>
-      <span class="sermon-caption"><strong>Sunday Worship</strong>14 January 2024</span>
-      <span class="watch">Watch on YouTube <span aria-hidden="true">↗︎</span></span>
-    </a>
+  <div id="messages" aria-busy="true">
+    <a class="playlist-link" href="https://www.youtube.com/playlist?list=PLmqQa_gW7H2YxyZMjT7MHxIh9GxxK-1AP">Watch Sunday Worship on YouTube ↗︎</a>
   </div>
+  <template id="sermon-template">
+    <a class="sermon-card" target="_blank" rel="noopener">
+      <span class="sermon-image"><img alt="" loading="lazy" width="480" height="360"></span>
+      <span class="sermon-caption"><strong></strong><time></time></span>
+      <span class="watch">Watch on YouTube <span aria-hidden="true">↗︎</span></span>
+    </a>
+  </template>
   <div class="readings">
     <details>
       <summary><span><small>Luke 19:1–10</small>A seat at the table</span></summary>
@@ -103,7 +96,7 @@
   <div class="foot-links">
     <div>
       <h3>ElShaddai Church</h3>
-      <a href="#home">Home</a>
+      <a aria-current="location" href="#home">Home</a>
       <a href="#about">About us</a>
       <a href="#sermons">Sermons</a>
       <a href="/reach-out/">Reach out</a>

@@ -11,11 +11,76 @@ document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>{
  q('.heroImage').src=second?'photos/garden.webp':'photos/family.webp'
  q('.heroImage').alt=second?'Church friends in the garden':'The ElShaddai congregation gathered for a group portrait'
 })
+if (q('.front')) {
+  const links = [...document.querySelectorAll('#links a')]
+  const sections = links.map(link => q(link.hash || '#gallery'))
+  let active, pending = false
+  function highlight() {
+    pending = false
+    const marker = q('header').offsetHeight + window.innerHeight * .28
+    const index = sections.findLastIndex(section => section.getBoundingClientRect().top <= marker)
+    const current = links[index]
+    if (current === active) return
+    links.forEach(link => link.removeAttribute('aria-current'))
+    current?.setAttribute('aria-current','location')
+    active = current
+  }
+  function schedule() {
+    if (!pending) requestAnimationFrame(highlight)
+    pending = true
+  }
+  highlight()
+  addEventListener('scroll', schedule, {passive:true})
+  addEventListener('resize', schedule)
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(schedule)
+    sections.forEach(section=>observer.observe(section))
+  }
+
+  const list = q('#messages')
+  const playlist = new URL(q('.playlist-link').href).searchParams.get('list')
+  const format = new Intl.DateTimeFormat('en-IN',{dateStyle:'long',timeZone:'Asia/Kolkata'})
+  let previous = ''
+  async function refreshVideos() {
+    try {
+      const response = await fetch('/.netlify/functions/sermons')
+      if (!response.ok) throw Error('Playlist unavailable')
+      const videos = await response.json()
+      const signature = JSON.stringify(videos)
+      if (!videos.length || signature === previous) return
+      const cards = videos.map(({id,title,published})=>{
+        const card = q('#sermon-template').content.firstElementChild.cloneNode(true)
+        card.href = 'https://www.youtube.com/watch?v=' + id + '&list=' + playlist
+        card.querySelector('img').src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'
+        // Decode the XML entities in the Atom title as plain text.
+        const xml = new DOMParser().parseFromString('<title>'+title+'</title>', 'application/xml')
+        card.querySelector('strong').textContent = xml.documentElement.textContent
+        const date = card.querySelector('time')
+        date.dateTime = published
+        date.textContent = "Published " + format.format(new Date(published))
+        return card
+      })
+      q('#latest-sermon').href = cards[0].href
+      list.replaceChildren(...cards)
+      previous = signature
+      list.dispatchEvent(new Event('videosloaded'))
+    } catch (error) {
+      // Leave the playlist link or the previous successful results available.
+      console.warn(error.message)
+    } finally {
+      list.setAttribute('aria-busy','false')
+    }
+  }
+  refreshVideos()
+  setInterval(()=>{if (!document.hidden) refreshVideos()}, 600000)
+  document.addEventListener('visibilitychange',()=>{if (!document.hidden) refreshVideos()})
+}
+
 // Animate each element once, staggering only items entering together.
 if ('IntersectionObserver' in window) {
   const motion = matchMedia('(prefers-reduced-motion: no-preference)')
   const seen = new WeakSet()
-  const targets = document.querySelectorAll(
+  const targets = () => document.querySelectorAll(
     '#about img, #gathering img, .split > div > :is(.label,h2,p,a,details), #sermons > .label, #sermons h2, .sermon-card, footer .declaration, .foot-links > div'
   )
   const entrances = new IntersectionObserver(entries => {
@@ -38,12 +103,13 @@ if ('IntersectionObserver' in window) {
   }, {rootMargin:'0px 0px -20px 0px'})
   function syncMotion() {
     entrances.disconnect()
-    targets.forEach(el=>{
+    targets().forEach(el=>{
       el.classList.remove('arriving')
       if (motion.matches && !seen.has(el)) entrances.observe(el)
     })
   }
   syncMotion()
+  q("#messages")?.addEventListener("videosloaded",syncMotion)
   motion.addEventListener?.('change',syncMotion)
 }
 

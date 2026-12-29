@@ -30,7 +30,7 @@ small{display:block;font:600 .75rem Arial;letter-spacing:.4px;margin:4px 0 0 1px
 nav{gap:clamp(20px,2.65vw,54px)}
 nav a,.info a{font-weight:500}
 nav a:hover,.info a:hover{color:var(--gold)}
-nav a:first-child{border-bottom:2px solid var(--gold)}
+nav a[aria-current]{box-shadow:inset 0 -2px var(--gold)}
 .pill{display:inline-flex;align-items:center;justify-content:center;font-size:1rem;line-height:1;font-weight:600;padding:0 30px;height:54px;border-radius:50px;color:#20180e;background:var(--gold);transition:.2s}
 .outline{color:white;border:1px solid #ffffffad;background:#17110a1a}
 .pill:hover{background:white;color:#191815}
@@ -241,8 +241,7 @@ footer {
 .groups #home{min-height:clamp(550px,74svh,900px)}
 .groups #home::after{background:linear-gradient(90deg,#0f0c08cf,transparent 82%),linear-gradient(#100d0b99,transparent 45%,#100b0766)}
 .groups .heroImage{object-position:65% 48%}
-.groups nav a:first-child{border:0}
-.groups nav [aria-current]{border-bottom:2px solid var(--gold)}
+
 .groups .intro{padding-block:75px 110px}
 .groups h1{font-size:clamp(4.5rem,8.7vw,10rem)}
 .groups .intro p{max-width:38ch}
@@ -420,4 +419,31 @@ body:has(dialog[open]){overflow:hidden}
  .welcome .actions{margin-top:10px}
  .welcome .heroImage{max-width:clamp(200px,calc((100dvh - 440px) * 4 / 3),100%)}
  .front .base{padding-block:10px}
+}
+
+/* Keep the green background behind translucent mobile browser controls. */
+@media(max-width:850px){
+ .front #home{min-height:100lvh;padding-bottom:calc(100lvh - 100dvh)}
+}
+@media(max-width:660px){
+ .front .base{padding-block:15px 24px}
+ .front .switch{position:absolute;right:calc(5vw + 8px);top:calc(var(--bar) + 12px)}
+ .front .switch button{background:#12271ecc}
+ .front .info{gap:6px}
+ .welcome .intro{padding-block:clamp(14px,3dvh,30px)}
+}
+@media(max-width:660px) and (max-height:730px){
+ .front .base{padding-block:10px}
+ .welcome .intro{padding-block:12px}
+}
+#messages .playlist-link{grid-column:1/-1;color:#784716;text-decoration:underline}
+.sermon-caption strong{font-size:6cqw;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-inline:4%;overflow-wrap:anywhere}
+.sermon-caption time{font-size:clamp(.72rem,4cqw,1rem)}
+@media(max-width:660px){
+ .welcome{margin:10px 0 0;flex:1}
+ .welcome .intro{margin:auto 0}
+ .front .switch{top:calc(var(--bar) + 18px);right:calc(5vw + 8px)}
+}
+@media(max-width:480px) and (max-height:730px){
+ .front .switch{right:calc(max(5vw,50vw - max(100px,(100dvh - 440px) * 2 / 3)) + 8px)}
 }

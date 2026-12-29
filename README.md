@@ -10,7 +10,7 @@
 | Home Groups | `home-groups/index.html` |
 | Photos and their descriptions | `gallery/index.html` and `photos/` |
 | Contact form | `reach-out/index.html` |
-| Sermon cards and Latest Sermon link | `index.html` |
+| Sermon cards and Latest Sermon link | Automatically read from YouTube by `netlify/functions/sermons.mjs` and `app.js` |
 | Gmail drafts and gallery controls | `app.js` |
 | Fonts, colours, layout and animation | `style.css` |
 | Church logo | `emblem.svg` |
@@ -27,6 +27,6 @@ To add a gallery photo, upload it to `photos/`, copy a photo link and its image 
 
 ## Preview and publish
 
-From the project root run `python3 -m http.server 8000` and visit [localhost](http://localhost:8000/). No build step is needed.
+From the project root run `python3 -m http.server 8000` and visit [localhost](http://localhost:8000/). Use `netlify dev` to preview the dynamic sermon cards. A plain static server shows the playlist link. The function sorts by YouTube publication time and caches results for ten minutes.
 
 Netlify publishes the repository root automatically after a push or merge to `main`. Check [deployment status](https://app.netlify.com/projects/elshaddaichurchofgod/deploys) before reviewing the [live site](https://elshaddaichurchofgod.netlify.app/). Keep private files and credentials out of this public repository.
