@@ -111,7 +111,7 @@ if ('IntersectionObserver' in window) {
   const motion = matchMedia('(prefers-reduced-motion: no-preference)')
   const seen = new WeakSet()
   const targets = () => document.querySelectorAll(
-    '#about img, #gathering img, .split > div > :is(.label,h2,p,a,details), #sermons > .label, #sermons h2, #new-to-indore > div, #upcoming-events > *, .sermon-card, footer .declaration, .foot-links > div'
+    '#about img, #gathering img, .split > div > :is(.label,h2,p,a,details), #sermons > .label, #sermons h2, #new-to-indore > div, .sermon-card, footer .declaration, .foot-links > div'
   )
   const entrances = new IntersectionObserver(entries => {
     if (!motion.matches) return

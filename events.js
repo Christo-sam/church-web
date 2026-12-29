@@ -8,7 +8,7 @@
   const ist = value => Date.parse(value + ':00+05:30')
   let all = [], current, expiry, lastRead = 0
 
-  function render(step = 0) {
+  async function render(step = 0) {
     const now = Date.now()
     const events = all.filter(item => item.visible && ist(item.end) > now)
       .sort((a,b) => ist(a.start) - ist(b.start))
@@ -35,7 +35,7 @@
     if (event.image) {
       const img = new Image()
       img.alt = ''
-      img.loading = 'lazy'
+      img.loading = step ? 'eager' : 'lazy'
       img.onerror = () => img.remove()
       img.src = event.image
       card.append(img)
@@ -46,7 +46,27 @@
     date.dateTime = event.start + ':00+05:30'
     date.textContent = format.format(ist(event.start)) + ' IST'
     card.append(title,date)
-    slide.replaceChildren(card)
+    const outgoing = slide.lastElementChild
+    if (!step || !outgoing || matchMedia('(prefers-reduced-motion: reduce)').matches || !card.animate) {
+      slide.replaceChildren(card)
+      return
+    }
+
+    // Keep the current banner in place until the next image is ready.
+    const photo = card.querySelector('img')
+    if (photo?.decode) await photo.decode().catch(() => photo.remove())
+    if (current !== event) return
+    outgoing.inert = true
+    outgoing.setAttribute('aria-hidden','true')
+    slide.append(card)
+    const timing = {duration:580, easing:'cubic-bezier(.45,0,.2,1)', fill:'both'}
+    const center = {transform:'translateX(0)'}
+    const enter = card.animate([{transform:'translateX('+step*100+'%)'},center],timing)
+    const exit = outgoing.animate([center,{transform:'translateX('+step*(-100)+'%)'}],timing)
+    await Promise.allSettled([enter.finished,exit.finished])
+    outgoing.remove()
+    enter.cancel()
+    exit.cancel()
   }
 
   async function load() {
@@ -64,7 +84,10 @@
       if (!lastRead) slide.textContent = 'Events are unavailable right now. Please check back soon.'
     }
   }
-  buttons.forEach((button,i) => button.onclick = () => render(i ? 1 : -1))
+  let transition = Promise.resolve()
+  buttons.forEach((button,i) => button.onclick = () => {
+    transition = transition.then(() => render(i ? 1 : -1))
+  })
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       if (lastRead) render()
