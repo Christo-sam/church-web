@@ -198,6 +198,7 @@ footer {
   isolation:isolate;
   font: 700 8.55vw/1 Arial, sans-serif;
   letter-spacing:-.015em;
+  line-height: 0.5em;
 }
 .declaration span,.declaration em {display:block}
 .declaration em {
@@ -216,7 +217,7 @@ footer {
   width:2.25em;
   height:3.3em;
   background:#fffaf0;
-  opacity:.05;
+  opacity:0.08;
   clip-path:polygon(43% 0,57% 0,57% 26%,100% 26%,100% 36%,57% 36%,57% 100%,43% 100%,43% 36%,0 36%,0 26%,43% 26%);
 }
 .foot-links {
