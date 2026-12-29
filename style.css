@@ -12,10 +12,14 @@ header,.base{justify-content:space-between}
 :root{--bar:86px;scroll-padding-top:var(--bar)}
 body>header{
  position:sticky;top:0;z-index:20;min-height:var(--bar);padding:10px 5%;
- color:white;background:#142a22ed;
+ color:white;
+}
+/* Isolate the header blur so the menu can blur the page underneath it. */
+body>header::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:#142a22ed;
 }
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
- body>header{
+ body>header::before{
   background:linear-gradient(105deg,rgba(17,38,30,.75),rgba(19,41,35,.63));
   -webkit-backdrop-filter:blur(18px) saturate(145%);
   backdrop-filter:blur(18px) saturate(145%)
@@ -98,7 +102,15 @@ details p{margin-top:0}
 dialog{background:#fffdf8;border:none;color:inherit;width:min(90%,680px);padding:55px 5%;border-radius:14px}
 dialog::backdrop{background:#000a}
 @media(max-width:1030px){
-nav{display:none;position:absolute;top:calc(100% + 6px);max-height:calc(100dvh - var(--bar) - 14px);overflow-y:auto;left:5%;right:5%;background:#24221e;border-radius:12px;padding:26px;flex-direction:column;align-items:start}
+nav{display:none;position:absolute;top:calc(100% + 6px);max-height:calc(100dvh - var(--bar) - 14px);overflow-y:auto;left:5%;right:5%;background:rgba(16,36,29,.9);border-radius:14px;padding:8px 22px 16px;flex-direction:column;align-items:stretch;box-shadow:0 12px 30px #07191030}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ nav{background:linear-gradient(115deg,rgba(17,38,30,.76),rgba(19,41,35,.64));
+  -webkit-backdrop-filter:blur(20px) saturate(145%);
+  backdrop-filter:blur(20px) saturate(145%)}
+}
+#links{gap:0}
+#links a{flex:none;padding:12px 0;border-bottom:1px solid #ffffff47}
+#links a[aria-current]{color:var(--gold);border-bottom-color:var(--gold);box-shadow:none}
 nav.open{display:flex}
 #menu{display:block;font-size:1.6rem;margin-left:20px}
 .contact{margin-left:auto}
