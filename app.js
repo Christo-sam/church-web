@@ -11,34 +11,12 @@ document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>{
  q('.heroImage').src=second?'photos/garden.webp':'photos/family.webp'
  q('.heroImage').alt=second?'Church friends in the garden':'The ElShaddai congregation gathered for a group portrait'
 })
-if (q('#messages')) {
-const readings=[
-['A seat at the table','Luke 19:1–10','Zacchaeus climbed a tree because he wanted a glimpse of Jesus. He probably expected to go home unnoticed. Instead, Jesus stopped, called him by name and asked to stay at his house.','The crowd saw a tax collector who had taken too much. Jesus saw someone worth sitting down with. That welcome changed what Zacchaeus did with his money. He offered to repay the people he had cheated.','Think about the tables you sit around this week. Who usually gets left out? Make one invitation, and leave enough time to listen.'],
-['When worry fills the day','Matthew 6:25–34','Jesus asks his listeners to look at the birds. Imagine taking that instruction seriously in the middle of a busy morning. For a moment, the list in your head goes quiet enough to hear a sparrow.','Jesus knows that food and clothing matter. He teaches us to bring those needs to a Father who already knows them. We can ask for help with today before we try to carry tomorrow.','Name one concern in prayer. Then think of someone whose burden you could share with a meal, a phone call or an hour of your time.'],
-['Who is my neighbour?','Luke 10:25–37','The Samaritan saw a wounded stranger on the road. He stopped, dressed the man’s wounds and found him a safe place to rest. Then he arranged to come back.','We often remember the moment he stopped. The promise to return matters too. Love has a place in our calendar after the first rush of compassion fades.','Who did you promise to check on recently? Set aside time today to follow through.']]
-function show(i){
- const [title,verse,...body]=readings[i]
- q('#title').textContent=title
- q('#verse').textContent=verse
- q('article').replaceChildren(...body.map(t=>Object.assign(document.createElement('p'),{textContent:t})))
- q('dialog').showModal()
-}
-readings.forEach(([title,verse],i)=>{
- const b=document.createElement('button')
- b.innerHTML='<span>'+verse+'</span>'+title
- b.onclick=()=>show(i)
- q('#messages').append(b)
-})
-q('#read').onclick=()=>show(0)
-q('#close').onclick=()=>q('dialog').close()
-}
-
 // Animate each element once, staggering only items entering together.
 if ('IntersectionObserver' in window) {
   const motion = matchMedia('(prefers-reduced-motion: no-preference)')
   const seen = new WeakSet()
   const targets = document.querySelectorAll(
-    '#about img, #gathering img, .split > div > :is(.label,h2,p,a,details), #messages button, footer .declaration, .foot-links > div'
+    '#about img, #gathering img, .split > div > :is(.label,h2,p,a,details), #sermons > .label, #sermons h2, .sermon-card, footer .declaration, .foot-links > div'
   )
   const entrances = new IntersectionObserver(entries => {
     if (!motion.matches) return

@@ -10,7 +10,8 @@
 | Home Groups | `home-groups/index.html` |
 | Photos and their descriptions | `gallery/index.html` and `photos/` |
 | Contact form | `reach-out/index.html` |
-| Sermons, Gmail drafts and gallery controls | `app.js` |
+| Sermon cards and Latest Sermon link | `index.html` |
+| Gmail drafts and gallery controls | `app.js` |
 | Fonts, colours, layout and animation | `style.css` |
 | Church logo | `emblem.svg` |
 
