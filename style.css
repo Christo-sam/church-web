@@ -8,7 +8,23 @@ button{border:0;padding:0;background:none}
 #home:after{content:'';background:linear-gradient(90deg,#100c09b0,transparent 74%),linear-gradient(#100d0b80,transparent 27%,transparent 54%,#100b07db);z-index:-1}
 header,nav,.actions,.base,.brand,.info,.info a,.switch{display:flex;align-items:center}
 header,.base{justify-content:space-between}
-header{margin:0 -2vw;padding:26px 0}
+/* Keep navigation above the page and anchor targets below the glass. */
+:root{--bar:86px;scroll-padding-top:var(--bar)}
+body>header{
+ position:sticky;top:0;z-index:20;min-height:var(--bar);padding:10px 5%;
+ color:white;background:#142a22ed;
+ border-bottom:1px solid #ffffff29;box-shadow:0 3px 18px #071d1412
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ body>header{
+  background:linear-gradient(105deg,rgba(17,38,30,.84),rgba(19,41,35,.7));
+  -webkit-backdrop-filter:blur(18px) saturate(145%);
+  backdrop-filter:blur(18px) saturate(145%)
+ }
+}
+body>main{margin-top:calc(-1 * var(--bar))}
+body>main>#home,body>main>.album-top,.connect>main{padding-top:var(--bar)}
+@media(max-width:660px){:root{--bar:78px}}
 .brand{font: bold 1.65rem Georgia,serif;letter-spacing:-1.2px;gap:8px}
 .brand img{flex:none;border-radius:50%;box-shadow:0 0 0 1px #fff9}
 small{display:block;font:600 .75rem Arial;letter-spacing:.4px;margin:4px 0 0 1px}
@@ -61,7 +77,7 @@ dialog{background:#fffdf8;border:none;color:inherit;width:min(90%,680px);padding
 dialog::backdrop{background:#000a}
 #close{position:absolute;right:20px;top:8px;font-size:2rem}
 @media(max-width:1030px){
-nav{display:none;position:absolute;top:85px;left:5%;right:5%;background:#24221e;border-radius:12px;padding:26px;flex-direction:column;align-items:start}
+nav{display:none;position:absolute;top:calc(100% + 6px);max-height:calc(100dvh - var(--bar) - 14px);overflow-y:auto;left:5%;right:5%;background:#24221e;border-radius:12px;padding:26px;flex-direction:column;align-items:start}
 nav.open{display:flex}
 #menu{display:block;font-size:1.6rem;margin-left:20px}
 .contact{margin-left:auto}
@@ -71,7 +87,6 @@ nav.open{display:flex}
 #home:after{background:linear-gradient(90deg,#120b06b8,transparent),linear-gradient(#0005,transparent,#000b)}
 }
 @media(max-width:660px){
-header{padding:19px 0}
 .brand{font-size:1.24rem;gap:4px}
 .brand img{width:44px;height:44px}
 small{letter-spacing:0;font-size:.75rem}
@@ -182,7 +197,6 @@ footer {
 .foot-icons a{width:44px;height:44px;justify-content:center}
 .foot-icons svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round}
 .copyright{line-height:1.65;align-self:start;max-width:23ch}
-#community details{scroll-margin-top:16vh}
 @media(max-width:960px){
   footer{grid-template-columns:1fr;gap:64px;padding:64px var(--pad) 48px}
   .declaration{font-size:17vw;margin-left:calc(clamp(12px, 2vw, 42px) - var(--pad))}
@@ -200,8 +214,9 @@ footer {
   .copyright{max-width:none;margin-top:-18px}
 }
 
-.ministry-link{display:flex;align-items:center;justify-content:space-between;font:1.7rem Georgia;letter-spacing:-.03em;padding:24px 0;border-top:1px solid #8887}
-.ministry-link:hover,.groups .intro a:not(.pill):hover,.groups .address:hover{text-decoration:underline;text-underline-offset:5px}
+.group-link{display:inline-block;margin:0 0 24px;color:#704616;font-weight:600;text-decoration:underline;text-underline-offset:5px}
+.group-link:hover{color:var(--ink)}
+.groups .intro a:not(.pill):hover,.groups .address:hover{text-decoration:underline;text-underline-offset:5px}
 .groups #home{min-height:clamp(550px,74svh,900px)}
 .groups #home::after{background:linear-gradient(90deg,#0f0c08cf,transparent 82%),linear-gradient(#100d0b99,transparent 45%,#100b0766)}
 .groups .heroImage{object-position:65% 48%}
@@ -238,7 +253,6 @@ footer {
 .reach svg{width:25px;fill:none;stroke:currentColor;stroke-width:1.8}
 .reach:after{content:'';position:absolute;inset:auto 0 5px;height:1px;background:currentColor}
 .connect{background:#17221e;color:#fffdf8}
-.connect header{margin:0 5vw;position:relative;z-index:3}
 .banner{display:block;width:100%;height:clamp(170px,24vw,440px);object-fit:cover;object-position:center 47%}
 #enquiry{padding:clamp(42px,6vw,110px) var(--pad);display:grid;grid-template-columns:1fr 1.12fr;gap:5vw}
 .connect h1{font-size:clamp(3.4rem,5.6vw,7rem);line-height:1.02}
@@ -273,7 +287,6 @@ footer {
 /* A full, uncropped portrait at every width. */
 .front #home{min-height:0;background:#19281f;padding-inline:5vw;overflow:visible}
 .front #home:after{display:none}
-.front header{margin:0;position:relative;z-index:3}
 nav{gap:clamp(16px,2vw,44px)}
 .welcome{display:grid;grid-template-columns:40% 60%;align-items:center;padding:1.2vw 0 3.5vw}
 .welcome .heroImage{grid-area:1/2;position:static;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;animation:none;z-index:auto;border-radius:12px;background:#101b15}
@@ -290,8 +303,7 @@ nav{gap:clamp(16px,2vw,44px)}
  .welcome .label{font-size:.72rem}
 }
 @media(max-width:1030px){
- .front nav{left:0;right:0}
- .welcome{grid-template-columns:42% 58%}
+  .welcome{grid-template-columns:42% 58%}
  .welcome .pill{font-size:.9rem;padding-inline:14px}
 }
 @media(max-width:850px){
@@ -353,7 +365,6 @@ body:has(dialog[open]){overflow:hidden}
 .explore:is(:hover,:focus-visible,:active){color:#203429}
 .explore:is(:hover,:focus-visible,:active):before{transform:scaleY(1)}
 .album-top{background:#19281f;color:white;padding:0 var(--pad)}
-.album-top header{position:relative;z-index:3}
 .album-heading{padding:clamp(36px,5vw,95px) 0 clamp(44px,6vw,112px);text-align:center}
 .album-heading .label{justify-content:center;color:var(--gold);max-width:none}
 .album-heading .label:after{content:'';background:currentColor;width:39px;height:2px}
