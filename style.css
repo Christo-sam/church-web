@@ -480,8 +480,16 @@ body:has(dialog[open]){overflow:hidden}
  #new-to-indore h2,#upcoming-events h2{margin-bottom:24px}
  #new-to-indore h3{margin-top:28px}
 }
-.event-time{display:none}
-@media(max-width:650px){
- .event-time{display:block;margin-top:14px;text-align:center;font-weight:600;font-size:clamp(.9rem,4vw,1.1rem)}
- .event-time time{color:var(--gold);white-space:nowrap}
+#event-slide{color:#e6e4dc;font-size:1.15rem}
+#event-slide img{max-height:70svh;object-fit:contain}
+#event-slide strong{font:normal clamp(1.3rem,2.1vw,2rem) Georgia,serif}
+#event-slide time{display:block;font-size:1rem;color:var(--gold);margin-top:.35rem}
+#event-slide img+strong{display:block;margin-top:1rem}
+.event-controls{display:flex;justify-content:flex-end;gap:clamp(18px,4vw,65px);margin-top:16px}
+.event-controls button{display:grid;place-items:center;width:52px;height:48px;color:white}
+.event-controls button:disabled{opacity:.48;cursor:default}
+.event-controls button:enabled:hover{color:var(--gold)}
+.event-controls svg{width:36px;stroke:currentColor;fill:none;stroke-width:2}
+@media(prefers-reduced-motion:no-preference){
+ #event-slide>*{animation:rise-in .4s ease-out}
 }
