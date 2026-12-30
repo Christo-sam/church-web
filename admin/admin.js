@@ -23,8 +23,12 @@ function render() {
     const name = document.createElement('strong')
     name.textContent = item.title
     const label = document.createElement('small')
-    const expired = Date.parse(item.end + ':00+05:30') <= Date.now()
-    label.textContent = (expired ? 'Ended' : item.visible ? 'Visible' : 'Hidden') + ' · ' + stamp(item.start)
+    const slot = churchSchedule.occurrence(item)
+    const state = !slot ? 'Ended' : item.visible ? 'Visible' : 'Hidden'
+    const weekly = item.repeat === 'weekly'
+    label.textContent = state + (weekly ? ' · Weekly' : '') + ' · ' +
+      (slot ? churchSchedule.describe(slot.start) : 'Started ' + stamp(item.start))
+    if (weekly) label.textContent += item.end ? ' · Stops ' + stamp(item.end) : ' · No end date'
     name.append(label)
     row.append(name)
     const actions = document.createElement('div')
@@ -64,11 +68,28 @@ function preview(path, file) {
   if (path) el('preview').src = photos.get(path)?.url || path
   else el('preview').removeAttribute('src')
 }
+function updateSchedule() {
+  const weekly = fields.repeat.value === 'weekly'
+  fields.end.required = !weekly
+  el('startLabel').textContent = weekly ? 'First gathering (IST)' : 'Starts (IST)'
+  el('endLabel').textContent = weekly ? 'Stop repeating at (IST, optional)' : 'Hide after (IST)'
+  const slot = churchSchedule.occurrence({
+    start:fields.start.value, end:fields.end.value, repeat:fields.repeat.value
+  })
+  el('scheduleHint').textContent = weekly
+    ? 'Leave the stop time blank to repeat indefinitely. ' +
+      (slot ? 'Next date shown — ' + churchSchedule.describe(slot.start)
+        : fields.start.value ? 'No upcoming date in this range.' : 'Choose the first date and time.')
+    : ''
+}
+for (const input of [fields.repeat, fields.start, fields.end]) input.addEventListener('input', updateSchedule)
 function edit(i) {
   editing = i
   editor.reset()
   const item = events[i] || {visible:true}
   for(const key of ['title','start','end','url']) fields[key].value = item[key] || ''
+  fields.repeat.value = item.repeat || 'once'
+  updateSchedule()
   fields.visible.checked = item.visible
   preview(item.image)
   editor.hidden = false
@@ -105,7 +126,8 @@ async function prepare(file) {
 editor.onsubmit = async e=>{
   e.preventDefault()
   const item = Object.fromEntries(['title','start','end','url'].map(k=>[k,fields[k].value.trim()]))
-  if (!item.title || item.end<=item.start) return notice('Enter an event name and an end time after the start.')
+  if (fields.repeat.value === 'weekly') item.repeat = 'weekly'
+  if (!item.title || !item.start || (item.end ? item.end <= item.start : !item.repeat)) return notice('Enter an event name and an end time after the start.')
   editor.inert=true
   try {
     item.visible = fields.visible.checked

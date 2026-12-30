@@ -5,13 +5,15 @@
     day:'numeric', month:'long', year:'numeric', hour:'numeric', minute:'2-digit',
     hour12:true, timeZone:'Asia/Kolkata'
   })
-  const ist = value => Date.parse(value + ':00+05:30')
+  let currentStart
   let all = [], current, expiry, lastRead = 0
 
   async function render(step = 0) {
     const now = Date.now()
-    const events = all.filter(item => item.visible && ist(item.end) > now)
-      .sort((a,b) => ist(a.start) - ist(b.start))
+    const events = all.filter(item => item.visible)
+      .map(item => ({item, slot:churchSchedule.occurrence(item, now)}))
+      .filter(entry => entry.slot)
+      .sort((a,b) => a.slot.start - b.slot.start)
     clearTimeout(expiry)
     buttons.forEach(button => button.disabled = events.length < 2)
     if (!events.length) {
@@ -19,11 +21,12 @@
       slide.textContent = 'No upcoming events right now.'
       return
     }
-    const nextExpiry = Math.min(...events.map(item => ist(item.end)))
+    const nextExpiry = Math.min(...events.map(entry => entry.slot.refresh))
     expiry = setTimeout(() => render(), Math.min(nextExpiry - now + 50, 2147483647))
-    const index = Math.max(0,events.indexOf(current))
-    const event = events[(index + step + events.length) % events.length]
-    if (event === current) return
+    const index = Math.max(0,events.findIndex(entry => entry.item === current))
+    const {item:event, slot} = events[(index + step + events.length) % events.length]
+    if (event === current && currentStart === slot.start) return
+    currentStart = slot.start
     current = event
     const linked = /^https:\/\//i.test(event.url)
     const card = document.createElement(linked ? 'a' : 'div')
@@ -43,8 +46,8 @@
     const title = document.createElement('strong')
     title.textContent = event.title
     const date = document.createElement('time')
-    date.dateTime = event.start + ':00+05:30'
-    date.textContent = format.format(ist(event.start)) + ' IST'
+    date.dateTime = new Date(slot.start).toISOString()
+    date.textContent = event.repeat === 'weekly' ? churchSchedule.describe(slot.start) : format.format(slot.start) + ' IST'
     card.append(title,date)
     const outgoing = slide.lastElementChild
     if (!step || !outgoing || matchMedia('(prefers-reduced-motion: reduce)').matches || !card.animate) {
