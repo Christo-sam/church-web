@@ -408,7 +408,7 @@ body:has(dialog[open]){overflow:hidden}
 /* Tinted photo backdrop leaves the foreground portrait uncropped. */
 .front #home{
  background:linear-gradient(transparent 35%,#19281f 97%),linear-gradient(100deg,#11261ef7 5%,#142b21e0 43%,#1a2e22a8 100%),
- url('/photos/garden.webp') center 20% / cover;
+ url('/.netlify/images?url=/photos/garden.webp&w=960&fm=webp&q=69') center 20% / cover;
 }
 .welcome .heroImage{box-shadow:0 18px 54px #06150d52,0 0 0 1px #fff2}
 .explore{display:inline-grid;place-items:center;position:relative;isolation:isolate;border:2px solid white;padding:16px 38px;font-weight:700;color:white}
@@ -421,7 +421,7 @@ body:has(dialog[open]){overflow:hidden}
 .album-heading .label:after{content:'';background:currentColor;width:39px;height:2px}
 .album .album-heading h1{font-size:clamp(2.25rem,8.4vw,10rem);margin:20px 0 0;line-height:1.08}
 @media(max-width:660px){
- .front #home{background-image:linear-gradient(#12271eb5,#12271eeb 55%,#12271efa),url('/photos/garden.webp')}
+ .front #home{background-image:linear-gradient(#12271eb5,#12271eeb 55%,#12271efa),url('/.netlify/images?url=/photos/garden.webp&w=960&fm=webp&q=69')}
  .album-heading .label:after{width:23px}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -556,3 +556,5 @@ body:has(dialog[open]){overflow:hidden}
   #meeting[open]{animation:meeting-in .32s ease-out}
   @keyframes meeting-in{from{opacity:0;transform:translateY(10px) scale(.98)}}
 }
+
+#meeting address{font-style:normal;line-height:1.45;color:#e1e9e2;margin-top:16px}

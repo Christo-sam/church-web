@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://elshaddaichurchofgod.netlify.app/sitemap.xml

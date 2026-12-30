@@ -22,7 +22,9 @@ if (family) {
     Object.assign(photo.style, {position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'contain'})
     frame.append(photo)
   }
-  garden.src = 'photos/garden.webp'
+  garden.decoding = 'async'
+  garden.fetchPriority = 'low'
+  garden.src = '/.netlify/images?url=/photos/garden.webp&w=960&fm=webp&q=69'
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let requested = false
   function showPhoto() {
@@ -37,6 +39,11 @@ if (family) {
   document.querySelectorAll('.switch button').forEach(button => {
     button.addEventListener('click', () => {
       requested = !requested
+      if (requested && !garden.srcset) {
+        garden.fetchPriority = 'high'
+        garden.sizes = family.sizes
+        garden.srcset = family.srcset.replaceAll('family.webp', 'garden.webp')
+      }
       showPhoto()
     })
   })
