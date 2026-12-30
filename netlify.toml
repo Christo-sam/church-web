@@ -1,2 +1,6 @@
 [build]
-  command = "node render-content.mjs"
+  command = "node render-content.mjs && node publish.mjs"
+  publish = "dist"
+
+[functions.admin]
+  included_files = ["admin/index.html", "admin/admin.js", "admin/login.html", "site-content.json", "events.json"]

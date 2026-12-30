@@ -444,16 +444,34 @@ window.onbeforeunload=e=>{
   }
 }
 controls()
-fetch('/events.json',{cache:'no-store'}).then(async response=>{
+fetch('/admin/events.json',{cache:'no-store'}).then(async response=>{
   if(!response.ok) throw Error()
   original=await response.text()
   events=JSON.parse(original)
   render()
 }).catch(()=>{el('list').textContent='Could not load events. Refresh to try again.'})
-fetch('/site-content.json',{cache:'no-store'}).then(async response=>{
+fetch('/admin/site-content.json',{cache:'no-store'}).then(async response=>{
   if(!response.ok) throw Error()
   site=await response.json()
   savedSite=structuredClone(site)
   renderSite()
   if(location.hash==='#about') page('about')
 }).catch(()=>{notice('Could not load page content. Refresh to try again.')})
+
+// Hide a restored editor after logout or session expiry, including in other tabs.
+function lockEditor(){
+  document.body.hidden=true
+  window.onbeforeunload=null
+  location.replace('/admin/')
+}
+const sessionChannel = typeof BroadcastChannel==='function' ? new BroadcastChannel('ecf-admin') : null
+if(sessionChannel) sessionChannel.onmessage=()=>{document.body.hidden=true;window.onbeforeunload=null;location.replace("/")}
+document.querySelector('header form').addEventListener('submit',event=>{
+  if ((busy || preparing || dirty || !editor.hidden || !same(site,savedSite)) &&
+      !confirm('Sign out and discard unpublished changes?')) return event.preventDefault()
+  window.onbeforeunload=null
+  sessionChannel?.postMessage('logout')
+})
+window.addEventListener('pageshow',event=>{if(event.persisted) lockEditor()})
+const seconds=Number(document.querySelector('meta[name="session-seconds"]').content)
+setTimeout(lockEditor,Math.max(0,seconds*1000))

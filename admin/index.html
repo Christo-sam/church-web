@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="session-seconds" content="SESSION_SECONDS">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'self'">
 <title>Website admin | El-Shaddai Church</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf7ef;color:#19342a;font:16px/1.5 Arial,sans-serif}
@@ -52,10 +53,11 @@ textarea{display:block;width:100%;font:16px/1.6 Arial;padding:12px;border-radius
 #about textarea{min-height:6rem}
 #about .photo{border-top:1px solid #dadcd3;padding-top:1rem;margin-top:1.4rem}
 @media(max-width:640px){nav button:last-child{grid-column:1/-1}}
+header{align-items:center;flex-wrap:wrap}header form{border:0;padding:0;margin:0;background:none}header button{padding:8px 14px}
 </style>
 </head>
 <body>
-<header><strong>El-Shaddai Church</strong><a href="/" target="_blank" rel="noopener">View website ↗</a></header>
+<header><strong>El-Shaddai Church</strong><a href="/" target="_blank" rel="noopener">View website ↗</a><form method="post" action="/admin/"><button name="action" value="logout">Sign out</button></form></header>
 <main>
 <h1>Website admin</h1>
 <nav aria-label="Editors">
@@ -123,5 +125,5 @@ textarea{display:block;width:100%;font:16px/1.6 Arial;padding:12px;border-radius
 <p id="notice" role="status"></p>
 </main>
 <script src="/schedule.js?v=weekly1"></script>
-<script src="admin.js?v=merge1"></script>
+<script src="/admin/admin.js?v=auth1"></script>
 </body></html>

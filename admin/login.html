@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin sign in | El-Shaddai Church</title>
+<link rel="icon" href="/assets/seal-192.webp">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#152d26;color:#faf7ef;font:16px/1.5 Arial,sans-serif;padding:32px 6vw}
+main{width:min(100%,390px);min-width:0}
+a{color:inherit;text-decoration:none}
+.brand{display:flex;align-items:center;gap:12px;font:bold 22px Georgia,serif}
+small{display:block;font:13px/1.5 Arial,sans-serif}
+h1{font:normal clamp(42px,9vw,58px)/1.1 Georgia,serif;letter-spacing:-.05em;margin:44px 0 24px}
+em{color:#ffcf82}
+label{display:block;margin:18px 0;font-weight:bold}
+input,button{width:100%;font:inherit;padding:14px 16px;border-radius:9px}
+input{display:block;margin-top:6px;border:1px solid #ffffff65;background:#ffffff08;color:white;font-weight:normal}
+button{border:0;background:#ffcf82;color:#152d26;font-weight:bold;cursor:pointer;border-radius:40px;margin:8px 0 26px}
+:focus-visible{outline:3px solid #ffcf82;outline-offset:4px}
+p{color:#ffcf82}p:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+<a class="brand" href="/"><img src="/assets/seal-192.webp" width="54" height="54" alt=""><span>El-Shaddai<small>Church of God Foundation</small></span></a>
+<h1>Admin <em>sign in</em></h1>
+<form method="post" action="/admin/">
+<label>Username<input name="username" required autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80"></label>
+<label>Password<input type="password" name="password" required autocomplete="current-password" maxlength="256"></label>
+<p role="alert">LOGIN_ERROR</p>
+<button type="submit">Sign in</button>
+</form>
+<a href="/">← Back to the website</a>
+</main>
+</body></html>
