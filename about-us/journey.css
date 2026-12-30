@@ -10,7 +10,7 @@
 .chapters section:nth-child(4){background:#e6e5f0}
 .chapters span{display:inline-block;padding:.3em .9em;background:#fff9;border-radius:2em;font-size:.82rem}
 .chapters h2{font:italic clamp(2rem,5vw,5.4rem)/1.04 Georgia,serif;letter-spacing:-.045em;margin:1.2rem 0 clamp(24px,4vw,70px)}
-.chapters section>div{display:grid;grid-template-columns:.85fr 1fr 1fr;gap:1.5vw}
+.chapters section>div{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw}
 .chapters h3{margin:0;font-size:1.15rem}
 .chapters p{font-size:clamp(.96rem,1.14vw,1.25rem);line-height:1.5;margin:.8em 0 0}
 .chapters img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;align-self:center}
