@@ -143,12 +143,16 @@ if (q('.front')) {
   document.addEventListener('visibilitychange',()=>{if (!document.hidden) refreshVideos()})
 }
 
+// Use instant accordions on narrow screens and phones in landscape.
+const photoMotion = matchMedia('(min-width:851px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion: no-preference)')
+const instantPanels = matchMedia('(max-width: 850px), (pointer: coarse) and (max-height: 500px), (prefers-reduced-motion: reduce)')
+
 // Animate each element once, staggering only items entering together.
 if ('IntersectionObserver' in window) {
   const motion = matchMedia('(prefers-reduced-motion: no-preference)')
   const seen = new WeakSet()
   const targets = () => document.querySelectorAll(
-    '#about img, #gathering img, .split > div > :is(.label,h2,p,a,details), #sermons > .label, #sermons h2, #new-to-indore > div, .sermon-card, footer .declaration, .foot-links > div'
+    '#about img, #gathering img, .split > div > :is(.label,h2,p,a,details), #sermons > .label, #sermons h2, #new-to-indore > div, .sermon-card'
   )
   const entrances = new IntersectionObserver(entries => {
     if (!motion.matches) return
@@ -172,12 +176,16 @@ if ('IntersectionObserver' in window) {
     entrances.disconnect()
     targets().forEach(el=>{
       el.classList.remove('arriving')
+      if (!photoMotion.matches && el.matches('img, .sermon-card, #new-to-indore > div')) return
+      if (el.matches('details') && instantPanels.matches) return
       if (motion.matches && !seen.has(el)) entrances.observe(el)
     })
   }
   syncMotion()
   q("#messages")?.addEventListener("videosloaded",syncMotion)
   motion.addEventListener?.('change',syncMotion)
+  photoMotion.addEventListener?.('change',syncMotion)
+  instantPanels.addEventListener?.('change',syncMotion)
 }
 
 // Keep native summary keyboard activation. Let a closing panel finish shrinking
@@ -185,21 +193,22 @@ if ('IntersectionObserver' in window) {
 const panels = new Map()
 const slides = new WeakMap()
 function slide(item, expand) {
-  const start = item.getBoundingClientRect().height
-  slides.get(item)?.cancel()
-  item.toggleAttribute('data-closing', !expand)
-  item.open = true
-  const end = expand ? item.offsetHeight : item.querySelector('summary').offsetHeight
   function finish() {
     item.open = expand
     item.removeAttribute('data-closing')
     item.style.removeProperty('overflow')
     slides.delete(item)
   }
-  if (!item.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (instantPanels.matches || !item.animate) {
+    slides.get(item)?.cancel()
     finish()
     return
   }
+  const start = item.getBoundingClientRect().height
+  slides.get(item)?.cancel()
+  item.toggleAttribute('data-closing', !expand)
+  item.open = true
+  const end = expand ? item.offsetHeight : item.querySelector('summary').offsetHeight
   item.style.overflow = 'hidden'
   const animation = item.animate([{height:start+'px'}, {height:end+'px'}],
     {duration:275, easing:'ease-in-out'})
@@ -327,15 +336,24 @@ if(cover){
     const {top,bottom,height}=cover.getBoundingClientRect()
     if(bottom<0||top>innerHeight)return
     const progress=1-2*bottom/(innerHeight+height)
-    cover.style.setProperty('--offset',allowMotion.matches?progress*height*.19+'px':'0px')
+    cover.style.setProperty('--offset',photoMotion.matches?progress*height*.19+'px':'0px')
   }
   function schedule(){
     if(!pending){pending=true;requestAnimationFrame(paint)}
   }
-  window.addEventListener('scroll',schedule,{passive:true})
-  window.addEventListener('resize',schedule)
-  allowMotion.addEventListener('change',schedule)
-  paint()
+  function syncCover(){
+    window.removeEventListener('scroll',schedule)
+    window.removeEventListener('resize',schedule)
+    if(!photoMotion.matches){
+      cover.style.removeProperty('--offset')
+      return
+    }
+    window.addEventListener('scroll',schedule,{passive:true})
+    window.addEventListener('resize',schedule)
+    paint()
+  }
+  photoMotion.addEventListener('change',syncCover)
+  syncCover()
 }
 
 // Reveal photos when they are both decoded and visible.

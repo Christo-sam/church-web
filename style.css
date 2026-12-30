@@ -158,6 +158,8 @@ h1{font-size:clamp(4.4rem,17vw,6.6rem)}
     animation: draw-line .65s ease-out .12s backwards;
   }
   .arriving:focus-within { animation: none }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width:851px) and (hover:hover) and (pointer:fine) {
   @supports (animation-timeline: view()) {
     #home { overflow: clip; view-timeline-name: --welcome }
     .heroImage {
@@ -226,7 +228,6 @@ footer {
   align-items:center;
   width:fit-content;
   min-height:2.55em;
-  transition:color .2s;
 }
 .foot-links a:is(:hover,:focus-visible){color:var(--gold);text-decoration:underline;text-underline-offset:5px}
 .foot-icons{display:flex;gap:4px;margin-left:-10px}
@@ -430,20 +431,20 @@ body:has(dialog[open]){overflow:hidden}
  .welcome .intro{padding-block:12px}
  .welcome h1,.welcome p{margin-block:8px}
  .welcome .actions{margin-top:10px}
- .welcome .heroImage{max-width:clamp(200px,calc((100dvh - 440px) * 4 / 3),100%)}
+ .welcome .heroImage{max-width:clamp(200px,calc((100svh - 440px) * 4 / 3),100%)}
  .front .base{padding-block:10px}
 }
 
 /* Keep the green background behind translucent mobile browser controls. */
 @media(max-width:850px){
- .front #home{min-height:100lvh;padding-bottom:calc(100lvh - 100dvh)}
+ .front #home{min-height:100lvh;padding-bottom:calc(100lvh - 100svh)}
 }
 @media(max-width:660px){
  .front .base{padding-block:15px 24px}
  .front .switch{position:absolute;right:calc(5vw + 8px);top:calc(var(--bar) + 12px)}
  .front .switch button{background:#12271ecc}
  .front .info{gap:6px}
- .welcome .intro{padding-block:clamp(14px,3dvh,30px)}
+ .welcome .intro{padding-block:clamp(14px,3svh,30px)}
 }
 @media(max-width:660px) and (max-height:730px){
  .front .base{padding-block:10px}
@@ -458,7 +459,7 @@ body:has(dialog[open]){overflow:hidden}
  .front .switch{top:calc(var(--bar) + 18px);right:calc(5vw + 8px)}
 }
 @media(max-width:480px) and (max-height:730px){
- .front .switch{right:calc(max(5vw,50vw - max(100px,(100dvh - 440px) * 2 / 3)) + 8px)}
+ .front .switch{right:calc(max(5vw,50vw - max(100px,(100svh - 440px) * 2 / 3)) + 8px)}
 }
 
 /* Welcome and events */
@@ -722,3 +723,10 @@ details[data-closing] summary:after{content:'+'}
 #meeting[open]{justify-content:safe center;overflow-y:auto;overflow-wrap:anywhere}
 #meeting[open]>:is(h2,h3,dl){flex:none}
 .readings{overflow-wrap:anywhere}
+
+/* Touch scrolling should move photos with the page, without a second transform. */
+@media (max-width:850px), (pointer:coarse) {
+  .gallery-cover img{height:100%;top:0;transform:none}
+  #photos a.waiting:not(:focus-visible),#photos a.waiting img{transform:none}
+  .connect main{animation:none}
+}
