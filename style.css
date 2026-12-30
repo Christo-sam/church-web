@@ -559,18 +559,21 @@ body:has(dialog[open]){overflow:hidden}
 }
 
 /* Full-screen navigation */
-.menu-open,.menu-open body{overflow:hidden;overscroll-behavior:none}
+.menu-open{overflow:hidden;overscroll-behavior:none}
+.menu-open body{padding-top:var(--bar)}
+.menu-open body>header{position:fixed;inset:0 0 auto;height:var(--bar);z-index:1000}
+.menu-open body>header::before{display:none}
 header .brand,#menu{position:relative;z-index:2}
 #menu{width:48px;height:48px;display:grid;justify-items:end;align-content:center;gap:9px}
 #menu::before,#menu::after{
  content:"";height:2px;width:38px;background:currentColor;
  transition:transform .36s cubic-bezier(.22,.8,.25,1)
 }
-#menu::after{transform-origin:right;transform:scaleX(.48)}
+#menu::after{transform-origin:center;transform:translateX(26%) scaleX(.48)}
 @media(hover:hover){#menu:hover::after{transform:scaleX(1)}}
 #menu:focus-visible::after{transform:scaleX(1)}
-#menu[aria-expanded=true]::after{transform:translateY(-5.5px)}
-#menu[aria-expanded=true]::before{transform:translateY(5.5px)}
+#menu[aria-expanded=true]::after{transform:translateY(-5.5px) rotate(-45deg)}
+#menu[aria-expanded=true]::before{transform:translateY(5.5px) rotate(45deg)}
 #links{
  position:fixed;inset:0;display:block;z-index:1;background:#000;color:#fff;
  visibility:hidden;clip-path:inset(0 0 100%);transition:clip-path .48s cubic-bezier(.65,0,.25,1),visibility 0s .48s;
@@ -605,7 +608,7 @@ header .brand span{transition:opacity .25s}
 @media(max-width:660px){
  .menu-inner{padding-bottom:max(8dvh,env(safe-area-inset-bottom))}
  .menu-art svg{width:45%}
- #menu::before,#menu::after{width:34px;height:1.5px}
+ #menu::before,#menu::after{width:34px;height:2px}
 }
 @media(prefers-reduced-motion:reduce){
  #links,#links *,#menu::before,#menu::after,header .brand span{transition:none}
