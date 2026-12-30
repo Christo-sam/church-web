@@ -1,3 +1,4 @@
+import { navigation } from './navigation.mjs'
 // Render editable content in the deployed HTML so visitors need no extra fetch.
 import { readFileSync, writeFileSync } from 'node:fs'
 const read = path => readFileSync(path,'utf8')
@@ -30,8 +31,16 @@ const readings=sermons.map(({reference,title,body})=>`<details name="sermons">
   <summary><span><small>${escape(reference)}</small>${escape(title)}</span></summary>
   ${body.trim().split(/\n\s*\n/).map(p=>'<p>'+escape(p).replaceAll('\n','<br>')+'</p>').join('\n')}
 </details>`)
-for (const [path,keys] of Object.entries(pages)) {
-  let html=read(path)
+// Build the shared header into each page before it reaches the browser.
+for (const path of [...Object.keys(pages), 'gallery/index.html', 'explore/index.html']) {
+  const page = '/' + path.replace(/index\.html$/, '')
+  const header = '<!-- site-navigation -->'
+  let html = replace(read(path), /<!-- site-navigation -->(?:\s*<header>[\s\S]*?<\/header>)?/, header + '\n' + navigation(page))
+  const keys = pages[path]
+  if (!keys) {
+    writeFileSync(path, html)
+    continue
+  }
   let index=0
   html=html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/,main=>main.replace(/<img\b[^>]*\ssrc="[^"]+"[^>]*>/g,tag=>{
     const key=keys[index++]
