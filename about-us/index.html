@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" media="(max-width:1030px)" content="#151515">
-<title>About Us | El-Shaddai Church</title>
-<meta name="description" content="Get to know El-Shaddai Church in Indore through Sunday worship, Cottage Meetings, Sunday school and our annual retreat.">
+<title>{{browserTitle}}</title>
+<meta name="description" content="{{description}}">
 <link rel="canonical" href="https://elshaddaichurchofgod.netlify.app/about-us/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="El-Shaddai Church of God Foundation">
 <meta property="og:locale" content="en_IN">
 <meta property="og:url" content="https://elshaddaichurchofgod.netlify.app/about-us/">
-<meta property="og:title" content="About Us | El-Shaddai Church">
-<meta property="og:description" content="Get to know El-Shaddai Church in Indore through Sunday worship, Cottage Meetings, Sunday school and our annual retreat.">
+<meta property="og:title" content="{{browserTitle}}">
+<meta property="og:description" content="{{description}}">
 <meta property="og:image" content="https://elshaddaichurchofgod.netlify.app/.netlify/images?url=/photos/family.webp&amp;w=1080&amp;fm=jpg&amp;q=82">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/style.css?v=outing1">
@@ -21,86 +21,41 @@
 <body>
 <!-- site-navigation -->
 <main class="journey">
-  <div class="label">El-Shaddai Church, Indore</div>
-  <h1>About us</h1>
+  <div class="label">{{label}}</div>
+  <h1>{{title}}</h1>
   <div class="chapters">
     <section class="identity">
-      <span>01 / Our church</span>
-      <h2>Who we are</h2>
+      <span>{{churchLabel}}</span>
+      <h2>{{churchTitle}}</h2>
       <div>
         <div>
-          <div>
-            <p>We’re far from perfect, but we’re trying to live out the gospel with open hearts, real love, and a deep desire to grow as one gospel centered family..</p>
-            <p>Today, we still meet on Sundays to worship, and in homes across the city during the week.</p>
-          </div>
-
-          <div>
-            <h3>Our Visions:</h3>
-            <ul>
-              <li>To set the captives free</li>
-              <li>To reveal believers’ true identity as sons and daughters of God the Father</li>
-              <li>To reign in life and equip others to do the same in every area</li>
-            </ul>
-          </div>
-          
-          <div>
-            <h3>Our Mission:</h3>
-            <p>We are all about building a family of wholehearted Jesus lovers who experience and carry God’s love and presence every single day—because true Christianity is a living union between God and humanity.</p>
-          </div>
+          {{intro}}
+          <h3>{{visionsTitle}}</h3>
+          <ul>{{visions}}</ul>
+          <h3>{{missionTitle}}</h3>
+          {{mission}}
         </div>
-        <img sizes="(max-width:900px) 80vw, 40vw" srcset="/.netlify/images?url=/photos/fellowship.webp&amp;w=480&amp;fm=webp 480w, /.netlify/images?url=/photos/fellowship.webp&amp;w=960&amp;fm=webp 960w" src="/photos/fellowship.webp" alt="Friends taking a selfie after church">
+        {{aboutChurch}}
       </div>
     </section>
     <section>
-      <span>02 / Spiritual Leader</span>
-      <h2>About our Pastor</h2>
+      <span>{{pastorLabel}}</span>
+      <h2>{{pastorTitle}}</h2>
       <div>
-        <div><h3>Pr. Michael Mathew</h3>
-          <p>Pastor Michael Mathew has been serving as the Senior Pastor of the El-Shaddai Church of God Foundations, Indore for past 8-10 years with his family.</p>
-          <p>All through these years, God has strengthened us and helped us to grow in His Spirit.</p>
-          <p>Today, led by Pastor and his family, we are dedicated to raising up a faithful generation for the end-time revival—growing stronger together as one family under Christ.</p>
-          <p>Our heart is to win the lost and transform them into the likeness of Christ through discipleship. We live to preach the good news with undeniable demonstration of the love of God through signs and wonders by the power of the Holy Spirit.</p>
+        <div>
+          <h3>{{pastorName}}</h3>
+          {{bio}}
         </div>
-        <img sizes="(max-width:900px) 80vw, 40vw" srcset="/.netlify/images?url=/photos/PastorPic.png&amp;w=480&amp;fm=webp 480w, /.netlify/images?url=/photos/PastorPic.png&amp;w=960&amp;fm=webp 960w" src="/photos/PastorPic.png" alt="Pastor and his Family" loading="lazy">
+        {{aboutPastor}}
       </div>
     </section>
     <section>
-      <span>03 / Our Vision</span>
-      <h2>What Matters to Us</h2>
-      <div class="values">
-        <div>
-          <h3>Gospel Centred</h3>
-          <p>It’s the heartbeat of everything we do—a constant reminder that we are loved not because we’ve earned it, but purely by God's grace.</p>
-          <svg aria-hidden="true" viewBox="0 0 72 72"><path d="M31 1h10v18h18v11H41v41H31V30H13V19h18Z"/></svg>
-        </div>
-        
-        <div>
-          <h3>Genuine Love</h3>
-          <p>We strive to love people sincerely: listening well, welcoming openly, and walking alongside one another through every season of life.</p>
-          <svg aria-hidden="true" viewBox="0 0 72 72"><rect x="18" y="1" width="36" height="41" rx="18"/><path d="M22 45Q36 54 50 45Q63 50 68 66Q70 71 62 71H10Q2 71 4 66Q9 50 22 45Z"/></svg>
-        </div>
-
-        <div>
-          <h3>One Family</h3>
-          <p>No matter your background or story, we believe God brings unlikely people together and knits us into one true family.</p>
-          <svg aria-hidden="true" viewBox="0 0 72 72"><path d="M36 66 7 37C-11 18 14 -8 31 12L36 18 41 12C58 -8 83 18 65 37Z"/></svg>
-        </div>
-      </div>
+      <span>{{valuesLabel}}</span>
+      <h2>{{valuesTitle}}</h2>
+      <div class="values">{{values}}</div>
     </section>
-    <!-- <section>
-      <span>04 / Community</span>
-      <h2>Beyond Sundays</h2>
-      <div>
-        <div><h3>In each other’s homes</h3>
-          <p>We call our home gatherings Cottage Meetings. We read the Bible, pray for one another and share a meal when we can.</p>
-          <p>Once a year, we also head out for a church retreat to worship and spend time together.</p>
-        </div>
-        <img sizes="(max-width:900px) 80vw, 40vw" srcset="/.netlify/images?url=/photos/friends.webp&amp;w=480&amp;fm=webp 480w, /.netlify/images?url=/photos/friends.webp&amp;w=960&amp;fm=webp 960w" src="/photos/friends.webp" alt="Church members gathered outside" loading="lazy">
-        <img sizes="(max-width:900px) 80vw, 40vw" srcset="/.netlify/images?url=/photos/garden.webp&amp;w=480&amp;fm=webp 480w, /.netlify/images?url=/photos/garden.webp&amp;w=960&amp;fm=webp 960w" src="/photos/garden.webp" alt="Friends together in the garden" loading="lazy">
-      </div>
-    </section> -->
   </div>
-  <div class="invite"><a class="under" href="/#sundays">Plan a visit →</a><a class="under" href="/reach-out/">Reach out →</a></div>
+  <div class="invite">{{links}}</div>
 </main>
 <script>
 if ('ResizeObserver' in window) {

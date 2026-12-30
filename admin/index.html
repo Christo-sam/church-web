@@ -45,6 +45,13 @@ textarea{display:block;width:100%;font:16px/1.6 Arial;padding:12px;border-radius
  #times button{justify-self:end}
  header{font-size:14px;gap:6px}
 }
+#about article{display:block}
+#about h3{font:normal 1.55rem Georgia}
+#about img{margin:12px 0}
+#about input[type=file]{font-size:14px;padding:8px}
+#about textarea{min-height:6rem}
+#about .photo{border-top:1px solid #dadcd3;padding-top:1rem;margin-top:1.4rem}
+@media(max-width:640px){nav button:last-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -56,6 +63,7 @@ textarea{display:block;width:100%;font:16px/1.6 Arial;padding:12px;border-radius
 <button data-page="photos" aria-pressed="false">Photos</button>
 <button data-page="sunday" aria-pressed="false">Sunday meeting</button>
 <button data-page="sermons" aria-pressed="false">Sermons</button>
+<button data-page="about" aria-pressed="false">About Us</button>
 </nav>
 <p id="status" role="status">Loading website content…</p>
 <section id="events" class="panel">
@@ -100,9 +108,14 @@ textarea{display:block;width:100%;font:16px/1.6 Arial;padding:12px;border-radius
 <p>Edit the three readings under From the Word. Leave a blank line between paragraphs. The YouTube videos update separately.</p>
 <div id="readings"></div>
 </section>
+<section id="about" class="panel" hidden>
+<div class="row"><h2>About Us</h2><a href="/about-us/" target="_blank" rel="noopener">View live page ↗</a></div>
+<p>Leave a blank line between paragraphs. The photos here only affect About Us. Choose a JPG, PNG or WebP up to 15 MB.</p>
+<div id="aboutFields"></div>
+</section>
 <section class="publish">
 <h2>Publish changes</h2>
-<p>Changes across all four sections stay in this tab until you publish or leave. Publishing updates the public website through GitHub.</p>
+<p>Changes across all sections stay in this tab until you publish or leave. Publishing updates the public website through GitHub.</p>
 <details><summary>How to get publishing access</summary><p>Sign in to GitHub as the repository owner. <a href="https://github.com/settings/personal-access-tokens/new?name=Church+website&amp;contents=write" target="_blank" rel="noopener noreferrer">Create a fine-grained token</a> for only <strong>Christo-sam/church-web</strong> with <strong>Contents → Read and write</strong>. Keep it private. This page sends it directly to GitHub and clears the field after use.</p></details>
 <label>GitHub token<input id="key" type="password" autocomplete="off" spellcheck="false"></label>
 <button id="publish" class="primary" disabled>Publish changes</button>
@@ -110,5 +123,5 @@ textarea{display:block;width:100%;font:16px/1.6 Arial;padding:12px;border-radius
 <p id="notice" role="status"></p>
 </main>
 <script src="/schedule.js?v=weekly1"></script>
-<script src="admin.js?v=cms1"></script>
+<script src="admin.js?v=about1"></script>
 </body></html>

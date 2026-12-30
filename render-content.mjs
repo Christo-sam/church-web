@@ -2,7 +2,7 @@ import { navigation } from './navigation.mjs'
 // Render editable content in the deployed HTML so visitors need no extra fetch.
 import { readFileSync, writeFileSync } from 'node:fs'
 const read = path => readFileSync(path,'utf8')
-const {photos, meeting, sermons} = JSON.parse(read('site-content.json'))
+const {photos, meeting, sermons, about} = JSON.parse(read('site-content.json'))
 const escape = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 function photo(key) {
   const item = photos[key]
@@ -31,11 +31,41 @@ const readings=sermons.map(({reference,title,body})=>`<details name="sermons">
   <summary><span><small>${escape(reference)}</small>${escape(title)}</span></summary>
   ${body.trim().split(/\n\s*\n/).map(p=>'<p>'+escape(p).replaceAll('\n','<br>')+'</p>').join('\n')}
 </details>`)
+const icons = {
+  cross: '<path d="M31 1h10v18h18v11H41v41H31V30H13V19h18Z"/>',
+  person: '<rect x="18" y="1" width="36" height="41" rx="18"/><path d="M22 45Q36 54 50 45Q63 50 68 66Q70 71 62 71H10Q2 71 4 66Q9 50 22 45Z"/>',
+  heart: '<path d="M36 66 7 37C-11 18 14 -8 31 12L36 18 41 12C58 -8 83 18 65 37Z"/>'
+}
+function renderAbout(html) {
+  const paragraphs = text => text.trim().split(/\n\s*\n/).map(line => '<p>'+escape(line)+'</p>').join('\n')
+  function image(key) {
+    const {src,alt} = photo(key)
+    const sized = width => '/.netlify/images?url='+src+'&amp;w='+width+'&amp;fm=webp '+width+'w'
+    return `<img sizes="(max-width:900px) 80vw, 40vw" srcset="${sized(480)}, ${sized(960)}" src="${src}" alt="${escape(alt)}"${key==='aboutPastor'?' loading="lazy"':''}>`
+  }
+  const fields = {
+    aboutChurch:image('aboutChurch'), aboutPastor:image('aboutPastor'),
+    intro:paragraphs(about.intro), mission:paragraphs(about.mission), bio:paragraphs(about.bio),
+    visions:about.visions.split('\n').map(item=>item.trim()).filter(Boolean).map(item=>`<li>${escape(item)}</li>`).join(''),
+    values:about.values.map(({title,body,icon})=>{
+      if (!Object.hasOwn(icons,icon)) throw Error('Unknown About Us icon')
+      return `<div><h3>${escape(title)}</h3><p>${escape(body)}</p><svg aria-hidden="true" viewBox="0 0 72 72">${icons[icon]}</svg></div>`
+    }).join('\n'),
+    links:about.links.map(({text,url})=>{
+      if (!/^(?:\/(?![\/\\])|https:\/\/)[^\s]*$/.test(url) || new URL(url,'https://example.org').protocol!=='https:') throw Error('Invalid About Us link')
+      return `<a class="under" href="${escape(url)}">${escape(text)}</a>`
+    }).join('')
+  }
+  return html.replace(/(<meta property="og:image" content="[^"]*\?url=)[^&"]+/,(_,prefix)=>prefix+photo('aboutChurch').src)
+    .replace(/{{(\w+)}}/g,(_,key)=>fields[key] ?? escape(about[key]))
+}
+
 // Build the shared header into each page before it reaches the browser.
 for (const path of [...Object.keys(pages), 'gallery/index.html', 'explore/index.html', 'about-us/index.html']) {
   const page = '/' + path.replace(/index\.html$/, '')
   const header = '<!-- site-navigation -->'
   let html = replace(read(path), /<!-- site-navigation -->(?:\s*<header>[\s\S]*?<\/header>)?/, header + '\n' + navigation(page))
+  if (page==='/about-us/') html=renderAbout(html)
   const keys = pages[path]
   if (!keys) {
     writeFileSync(path, html)

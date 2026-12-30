@@ -52,9 +52,9 @@ function controls() {
   el('list').inert = busy || !editor.hidden
   el('add').disabled = busy || !events || !editor.hidden
   const unsaved = dirty || (site && JSON.stringify(site) !== JSON.stringify(savedSite))
-  for (const section of document.querySelectorAll('.panel:not(#events)')) section.inert = busy || !site
+  for (const section of document.querySelectorAll('.panel:not(#events)')) section.inert = busy || preparing || !site
   for (const button of document.querySelectorAll('nav button')) {
-    button.disabled = busy || !editor.hidden || (!site && button.dataset.page !== 'events')
+    button.disabled = busy || preparing || !editor.hidden || (!site && button.dataset.page !== 'events')
   }
   el('publish').disabled = busy || preparing || !unsaved || !editor.hidden
   el('status').textContent = busy ? 'Publishing…' : preparing ? 'Preparing photo…' :
@@ -186,13 +186,65 @@ function input(parent,label,object,key,type='text',limit=120) {
   }
   return field
 }
-function renderSlots(){
-  el('slots').replaceChildren()
-  for(const [key,[title,info]] of Object.entries(slotInfo)){
-    const item=site.photos[key]
-    const card=add(el('slots'),'article')
+function renderAbout(){
+  const root=el('aboutFields')
+  root.replaceChildren()
+  const about=site.about
+  function section(title){
+    const card=add(root,'article')
     add(card,'h3',title)
-    add(card,'small',info)
+    return card
+  }
+  function text(card,label,key,rows){
+    const field=input(card,label,about,key,rows?'textarea':'text',rows?16000:180)
+    if(rows) field.rows=rows
+  }
+  const intro=section('Page heading')
+  text(intro,'Church label','label')
+  text(intro,'Page title','title')
+  const church=section('01 · Our church')
+  text(church,'Section label','churchLabel')
+  text(church,'Heading','churchTitle')
+  text(church,'Introduction','intro',6)
+  text(church,'Vision heading','visionsTitle')
+  text(church,'Vision statements (one per line)','visions',5)
+  text(church,'Mission heading','missionTitle')
+  text(church,'Mission text','mission',5)
+  photoEditor(church,'aboutChurch','Church photo')
+  const pastor=section('02 · Pastor')
+  text(pastor,'Section label','pastorLabel')
+  text(pastor,'Heading','pastorTitle')
+  text(pastor,'Pastor’s name','pastorName')
+  text(pastor,'Biography','bio',12)
+  photoEditor(pastor,'aboutPastor','Pastor photo')
+  const values=section('03 · What matters to us')
+  text(values,'Section label','valuesLabel')
+  text(values,'Heading','valuesTitle')
+  about.values.forEach((item,i)=>{
+    const number='Value '+(i+1)
+    input(values,number+' heading',item,'title')
+    input(values,number+' description',item,'body','textarea',2000).rows=4
+    const select=add(add(values,'label',number+' icon'),'select')
+    for(const name of ['Cross','Person','Heart']) add(select,'option',name).value=name.toLowerCase()
+    select.value=item.icon
+    select.onchange=()=>{item.icon=select.value;controls()}
+  })
+  const links=section('Links at the bottom')
+  add(links,'small','Use a site path starting with / or a full https:// address.')
+  about.links.forEach((item,i)=>{
+    input(links,'Link '+(i+1)+' text',item,'text')
+    input(links,'Link '+(i+1)+' destination',item,'url','text',1024).dataset.destination='yes'
+  })
+  const meta=section('Search and sharing')
+  text(meta,'Browser title','browserTitle')
+  text(meta,'Page description','description',3)
+}
+function photoEditor(parent,key,title,info){
+    const card=add(parent,info?'article':'div')
+    card.className='photo'
+    const item=site.photos[key]
+    add(card,info?'h3':'strong',title)
+    if(info) add(card,'small',info)
     const img=add(card,'img')
     img.alt=title+' preview'
     img.loading='lazy'
@@ -217,7 +269,6 @@ function renderSlots(){
       const file=upload.files[0]
       if(!file) return
       preparing=true
-      el('slots').inert=true
       notice('')
       controls()
       try {
@@ -229,11 +280,15 @@ function renderSlots(){
       } finally {
         preparing=false
         upload.value=''
-        el('slots').inert=false
         refresh()
       }
     }
     refresh()
+}
+function renderSlots(){
+  el('slots').replaceChildren()
+  for(const [key,[title,info]] of Object.entries(slotInfo)){
+    photoEditor(el('slots'),key,title,info)
   }
 }
 function renderTimes(){
@@ -257,6 +312,7 @@ el('addRow').onclick=()=>{
 }
 function renderSite(){
   renderSlots()
+  renderAbout()
   el('meetingFields').replaceChildren()
   const intro=add(el('meetingFields'),'article')
   input(intro,'Heading',site.meeting,'heading','text',50)
@@ -277,6 +333,13 @@ function validSite(){
   for(const field of document.querySelectorAll('.panel:not(#events) :is(input,textarea)')){
     if (!field.required) continue
     field.setCustomValidity(field.value.trim()?'':'Please fill in this field.')
+    if (field.closest('#about') && field.type==='text' && field.dataset.destination){
+      try {
+        if (!/^(?:\/(?![\/\\])|https:\/\/)[^\s]*$/.test(field.value) || new URL(field.value,location.origin).protocol!=='https:') throw Error()
+      } catch {
+        field.setCustomValidity('Enter a site path starting with / or a valid https:// address.')
+      }
+    }
     if (!field.checkValidity()){
       page(field.closest('.panel').id)
       field.reportValidity()
@@ -357,4 +420,5 @@ fetch('/site-content.json',{cache:'no-store'}).then(async response=>{
   site=await response.json()
   savedSite=structuredClone(site)
   renderSite()
+  if(location.hash==='#about') page('about')
 }).catch(()=>{notice('Could not load page content. Refresh to try again.')})

@@ -35,6 +35,14 @@
     "retreat": {
       "src": "/photos/retreat-4416913e-692c-4c00-9b5d-79ca9c354ef6.jpg",
       "alt": "Church Mandav Outing"
+    },
+    "aboutChurch": {
+      "src": "/photos/fellowship.webp",
+      "alt": "Friends taking a selfie after church"
+    },
+    "aboutPastor": {
+      "src": "/photos/PastorPic.png",
+      "alt": "Pastor and his Family"
     }
   },
   "meeting": {
@@ -76,5 +84,51 @@
       "title": "Who is my neighbour?",
       "body": "The Samaritan saw a wounded stranger on the road. He stopped, dressed the man’s wounds and found him a safe place to rest. Then he arranged to come back.\n\nWe often remember the moment he stopped. The promise to return matters too. Love has a place in our calendar after the first rush of compassion fades.\n\nWho did you promise to check on recently? Set aside time today to follow through."
     }
-  ]
+  ],
+  "about": {
+    "label": "El-Shaddai Church, Indore",
+    "title": "About us",
+    "browserTitle": "About Us | El-Shaddai Church",
+    "description": "Get to know El-Shaddai Church in Indore through Sunday worship, Cottage Meetings, Sunday school and our annual retreat.",
+    "churchLabel": "01 / Our church",
+    "churchTitle": "Who we are",
+    "intro": "We’re far from perfect, but we’re trying to live out the gospel with open hearts, real love, and a deep desire to grow as one gospel centered family..\n\nToday, we still meet on Sundays to worship, and in homes across the city during the week.",
+    "visionsTitle": "Our Visions:",
+    "visions": "To set the captives free\nTo reveal believers’ true identity as sons and daughters of God the Father\nTo reign in life and equip others to do the same in every area",
+    "missionTitle": "Our Mission:",
+    "mission": "We are all about building a family of wholehearted Jesus lovers who experience and carry God’s love and presence every single day—because true Christianity is a living union between God and humanity.",
+    "pastorLabel": "02 / Spiritual Leader",
+    "pastorTitle": "About our Pastor",
+    "pastorName": "Pr. Michael Mathew",
+    "bio": "Pastor Michael Mathew has been serving as the Senior Pastor of the El-Shaddai Church of God Foundations, Indore for past 8-10 years with his family.\n\nAll through these years, God has strengthened us and helped us to grow in His Spirit.\n\nToday, led by Pastor and his family, we are dedicated to raising up a faithful generation for the end-time revival—growing stronger together as one family under Christ.\n\nOur heart is to win the lost and transform them into the likeness of Christ through discipleship. We live to preach the good news with undeniable demonstration of the love of God through signs and wonders by the power of the Holy Spirit.",
+    "valuesLabel": "03 / Our Vision",
+    "valuesTitle": "What Matters to Us",
+    "values": [
+      {
+        "title": "Gospel Centred",
+        "body": "It’s the heartbeat of everything we do—a constant reminder that we are loved not because we’ve earned it, but purely by God's grace.",
+        "icon": "cross"
+      },
+      {
+        "title": "Genuine Love",
+        "body": "We strive to love people sincerely: listening well, welcoming openly, and walking alongside one another through every season of life.",
+        "icon": "person"
+      },
+      {
+        "title": "One Family",
+        "body": "No matter your background or story, we believe God brings unlikely people together and knits us into one true family.",
+        "icon": "heart"
+      }
+    ],
+    "links": [
+      {
+        "text": "Plan a visit →",
+        "url": "/#sundays"
+      },
+      {
+        "text": "Reach out →",
+        "url": "/reach-out/"
+      }
+    ]
+  }
 }
