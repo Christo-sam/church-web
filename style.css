@@ -690,9 +690,16 @@ details[data-closing] summary:after{content:'+'}
   padding-top:calc(8px + var(--safe-top));padding-bottom:8px;
   padding-inline:max(5%,env(safe-area-inset-left)) max(5%,env(safe-area-inset-right))
  }
- body>header::after{
-  content:"";position:absolute;inset:0 0 auto;height:var(--safe-top);
-  background:#151515;pointer-events:none
+ /* Safari may report zero inset when its toolbar collapses. Keep an
+    opaque fixed edge for the status bar, independent of the glass layer. */
+ body::before{
+  content:"";position:fixed;inset:0 0 auto;z-index:1001;
+  height:var(--safe-top);background:#151515;pointer-events:none
+ }
+ @supports (-webkit-touch-callout:none){
+  body::before{height:max(6px,var(--safe-top))}
+  body>header::before{background:linear-gradient(#151515 6px,transparent 24px)}
+  .menu-open body::before{background:black}
  }
  .menu-inner{padding-bottom:max(4dvh,env(safe-area-inset-bottom))}
 }
