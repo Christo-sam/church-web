@@ -349,6 +349,32 @@ function validSite(){
   return true
 }
 
+// Compare the loaded draft, local edits and GitHub's current revision.
+// Keep ordered lists together so a reorder cannot attach an edit to another row.
+function record(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+function same(a,b) {
+  if (a===b) return true
+  if (Array.isArray(a) && Array.isArray(b)) return a.length===b.length && a.every((item,i)=>same(item,b[i]))
+  return record(a) && record(b) && Object.keys(a).length===Object.keys(b).length &&
+    Object.keys(a).every(key=>Object.hasOwn(b,key) && same(a[key],b[key]))
+}
+function mergeDraft(base,draft,latest,path) {
+  if (same(base,draft)) return latest
+  if (same(base,latest) || same(draft,latest)) return draft
+  if ([base,draft,latest].every(record)) {
+    const merged=structuredClone(latest)
+    for (const key of Object.keys(draft)) {
+      if (same(base[key],draft[key])) continue
+      merged[key]=mergeDraft(base[key],draft[key],latest[key],path+'.'+key)
+    }
+    return merged
+  }
+  const name=path==='site.meeting.rows'?'The Sunday schedule':path
+  throw Error(name+' also changed on GitHub. Nothing was published. Copy your edits, reload the admin page and review the latest version.')
+}
+
 // Upload blobs first, then publish the JSON and photos in a single commit.
 // A non-fast-forward update fails if main changes while the upload is running.
 async function publish() {
@@ -373,6 +399,7 @@ async function publish() {
     const head=await github('commits/main')
     const tree=[]
     const changes=[]
+    let publishedSite
     if(dirty) changes.push(['events.json',JSON.parse(original),events])
     if(site && JSON.stringify(site)!==JSON.stringify(savedSite)){
       site.meeting.rows.sort((a,b)=>a.time.localeCompare(b.time))
@@ -381,8 +408,13 @@ async function publish() {
     for(const [path,previous,value] of changes){
       const latest=await github('contents/'+path+'?ref='+head.sha)
       const raw=new TextDecoder().decode(Uint8Array.from(atob(latest.content),c=>c.charCodeAt(0)))
-      if(JSON.stringify(JSON.parse(raw))!==JSON.stringify(previous)) throw Error('This content changed on GitHub. Copy your edits before reloading to avoid overwriting newer changes.')
-      tree.push({path,mode:'100644',type:'blob',content:JSON.stringify(value,null,2)+'\n'})
+      const latestValue=JSON.parse(raw)
+      const isSite=path==='site-content.json'
+      const merged=mergeDraft(previous,value,latestValue,isSite?'site':'Events')
+      if(isSite) publishedSite=merged
+      if(!same(merged,latestValue)){
+        tree.push({path,mode:'100644',type:'blob',content:JSON.stringify(merged,null,2)+'\n'})
+      }
     }
     for(const [path,photo] of photos){
       if(photo.published)continue
@@ -390,14 +422,17 @@ async function publish() {
       const blob=await github('git/blobs',{content:photo.encoded,encoding:'base64'})
       tree.push({path:path.slice(1),mode:'100644',type:'blob',sha:blob.sha})
     }
-    const snapshot=await github('git/trees',{base_tree:head.commit.tree.sha,tree})
-    const commit=await github('git/commits',{message:'Update church website content',tree:snapshot.sha,parents:[head.sha]})
-    await github('git/refs/heads/main',{sha:commit.sha,force:false},'PATCH')
+    if(tree.length){
+      const snapshot=await github('git/trees',{base_tree:head.commit.tree.sha,tree})
+      const commit=await github('git/commits',{message:'Update church website content',tree:snapshot.sha,parents:[head.sha]})
+      await github('git/refs/heads/main',{sha:commit.sha,force:false},'PATCH')
+    }
+    if(publishedSite) site=publishedSite
     for(const photo of photos.values()){photo.published=true;delete photo.encoded}
     if(events)original=JSON.stringify(events)
     dirty=false
     if(site){savedSite=structuredClone(site);renderSite()}
-    notice('Saved to GitHub. Netlify will update the website shortly.')
+    notice(!tree.length?'Your changes are already on GitHub.': 'Saved to GitHub. Netlify will update the website shortly.')
   }catch(err){notice(err.message)}
   finally{busy=false;controls()}
 }
