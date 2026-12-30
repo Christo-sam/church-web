@@ -173,23 +173,59 @@ if ('IntersectionObserver' in window) {
   motion.addEventListener?.('change',syncMotion)
 }
 
-// Older browsers may not support exclusive details groups.
-if (!('name' in document.createElement('details'))) {
-  document.querySelectorAll('details[name]').forEach(item => {
-    item.addEventListener('toggle', () => {
-      if (!item.open) return
-      item.parentElement.querySelectorAll('details[open]').forEach(other => {
-        if (other !== item && other.getAttribute('name') === item.getAttribute('name')) other.open = false
-      })
-    })
+// Keep native summary keyboard activation. Let a closing panel finish shrinking
+// before hiding its contents, even when another item in its group opens.
+const panels = new Map()
+const slides = new WeakMap()
+function slide(item, expand) {
+  const start = item.getBoundingClientRect().height
+  slides.get(item)?.cancel()
+  item.toggleAttribute('data-closing', !expand)
+  item.open = true
+  const end = expand ? item.offsetHeight : item.querySelector('summary').offsetHeight
+  function finish() {
+    item.open = expand
+    item.removeAttribute('data-closing')
+    item.style.removeProperty('overflow')
+    slides.delete(item)
+  }
+  if (!item.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    finish()
+    return
+  }
+  item.style.overflow = 'hidden'
+  const animation = item.animate([{height:start+'px'}, {height:end+'px'}],
+    {duration:275, easing:'ease-in-out'})
+  slides.set(item, animation)
+  animation.onfinish = () => { if (slides.get(item) === animation) finish() }
+}
+function expanded(item) {
+  return item.open && !item.hasAttribute('data-closing')
+}
+function selectPanel(item, open) {
+  if (open) {
+    for (const other of panels.get(item.dataset.group)) {
+      if (other !== item && expanded(other)) slide(other, false)
+    }
+  }
+  if (expanded(item) !== open) slide(item, open)
+}
+for (const item of document.querySelectorAll('details[name]')) {
+  const group = item.getAttribute('name')
+  if (!panels.has(group)) panels.set(group, [])
+  panels.get(group).push(item)
+  item.dataset.group = group
+  item.removeAttribute('name')
+  item.querySelector('summary').addEventListener('click', event => {
+    event.preventDefault()
+    selectPanel(item, !expanded(item))
   })
 }
-
 function openMinistry(hash) {
   const section = document.getElementById(hash.slice(1))
-  if (section?.matches('#community details')) section.open = true
+  if (section?.matches('#community details')) selectPanel(section, true)
 }
-q('.foot-links').addEventListener('click', event => {
+q('.foot-links')?.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]')
   if (link) openMinistry(link.hash)
 })

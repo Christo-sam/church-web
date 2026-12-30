@@ -636,3 +636,25 @@ header .brand span{transition:opacity .25s}
  header .brand small{width:110px}
  .desktop-nav{font-size:.92rem}
 }
+
+.retreat{background:#0a100e;color:#fffdf8}
+.retreat main{padding:calc(var(--bar) + 3vw) 9vw 8vw;max-width:1800px;margin-inline:auto}
+.retreat-hero{display:grid;place-items:center;isolation:isolate;aspect-ratio:1.85;position:relative}
+.retreat-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;filter:brightness(.68);z-index:-1}
+.retreat-hero h1{font:600 min(9vw,156px)/1 Arial,sans-serif;letter-spacing:-.065em;color:white;text-align:center}
+.retreat-info{display:grid;grid-template-columns:26% 1fr;gap:4%;padding-top:clamp(42px,6vw,108px)}
+.retreat-time{font:600 clamp(32px,3.5vw,64px)/1.15 Arial,sans-serif;letter-spacing:-.045em}
+.retreat-time span{display:block;color:var(--gold);text-transform:uppercase;font:600 .8rem Arial,sans-serif;letter-spacing:.12em;margin-bottom:10px}
+.retreat-info h2{color:var(--gold);margin:0 0 1em;font:500 clamp(30px,3.2vw,52px)/1.12 Arial,sans-serif;letter-spacing:-.035em}
+.retreat-info p,.retreat-invite{font-size:clamp(16px,1.28vw,22px);line-height:1.65;max-width:65ch}
+.retreat-invite{border-top:1px solid #fff5;margin-top:2em;padding-top:1.3em;display:flex;gap:8px 24px;align-items:center;flex-wrap:wrap}
+@media(max-width:720px){
+ .retreat main{padding-inline:5vw;padding-bottom:64px}
+ .retreat-hero{aspect-ratio:1.16}
+ .retreat-hero h1{font-size:11vw}
+ .retreat-info{grid-template-columns:1fr;gap:32px}
+ .retreat-time{display:flex;align-items:center;gap:14px;font-size:26px}
+ .retreat-time span{margin:0}
+}
+details[data-closing] summary:after{content:'+'}
+#church-retreat .group-link{margin-right:24px}
