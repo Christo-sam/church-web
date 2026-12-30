@@ -66,17 +66,20 @@ if (family) {
   })
 }
 if (q('.front')) {
-  const links = [...document.querySelectorAll('#links a')]
+  const links = [...document.querySelectorAll('.desktop-nav a, #links a')]
   const sections = [...document.querySelectorAll('main > section')]
-  let active, pending = false
+  let active = null, pending = false
   function highlight() {
     pending = false
     const marker = q('header').offsetHeight + window.innerHeight * .28
     const index = sections.findLastIndex(section => section.getBoundingClientRect().top <= marker)
-    const current = links.find(link => (link.hash || (link.pathname === '/gallery/' && '#gallery')) === '#' + sections[index]?.id)
+    const current = '#' + sections[index]?.id
     if (current === active) return
-    links.forEach(link => link.removeAttribute('aria-current'))
-    current?.setAttribute('aria-current','location')
+    links.forEach(link => {
+      const target = link.pathname === '/gallery/' ? '#gallery' : link.hash
+      if (target === current) link.setAttribute('aria-current', 'location')
+      else link.removeAttribute('aria-current')
+    })
     active = current
   }
   function schedule() {
