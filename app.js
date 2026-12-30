@@ -86,8 +86,10 @@ if (q('.front')) {
         const xml = new DOMParser().parseFromString('<title>'+title+'</title>', 'application/xml')
         card.querySelector('strong').textContent = xml.documentElement.textContent
         const date = card.querySelector('time')
-        date.dateTime = published
-        date.textContent = "Published " + format.format(new Date(published))
+        if (published) {
+          date.dateTime = published
+          date.textContent = "Published " + format.format(new Date(published))
+        } else date.remove()
         return card
       })
       q('#latest-sermon').href = cards[0].href

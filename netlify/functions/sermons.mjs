@@ -13,26 +13,65 @@ function entries(xml) {
   })).filter(v => v.id && v.title && Number.isFinite(Date.parse(v.published)))
 }
 
+// The public playlist page can still be available when YouTube's Atom feed is down.
+const dates = new Map()
+function playlistItems(html) {
+  const data = html.match(/ytInitialData\s*=\s*(\{.*?\});\s*<\/script>/s)
+  if (!data) return []
+  const items = new Map()
+  function visit(node) {
+    if (!node || typeof node !== 'object') return
+    const card = node.lockupViewModel
+    const row = node.playlistVideoRenderer
+    if (card || row) {
+      const id = card?.contentId ?? row?.videoId
+      const title = card?.metadata?.lockupMetadataViewModel?.title?.content ??
+        row?.title?.runs?.map(run=>run.text).join('') ?? row?.title?.simpleText
+      if (/^[\w-]{11}$/.test(id) && title && row?.isPlayable !== false &&
+          !/^\[?(Private|Deleted) video\]?$/i.test(title)) {
+        items.set(id,{id,title: title.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')})
+      }
+      return
+    }
+    for (const child of Object.values(node)) visit(child)
+  }
+  visit(JSON.parse(data[1]).contents)
+  return [...items.values()]
+}
+
+async function pageVideos(known) {
+  const items = playlistItems(await youtube('playlist?list=' + playlist + '&hl=en'))
+  for (const v of known) dates.set(v.id,v.published)
+  // Limit outbound requests and reuse publication dates across warm invocations.
+  const queue = items.filter(v=>!dates.has(v.id)).slice(0,15)
+  async function worker() {
+    while (queue.length) {
+      const {id} = queue.shift()
+      try {
+        const page = await youtube('watch?v=' + id)
+        const published = page.match(/itemprop="datePublished" content="([^"]+)"/)?.[1] ??
+          page.match(/"publishDate":"([^"]+)"/)?.[1]
+        if (Number.isFinite(Date.parse(published))) dates.set(id,published)
+      } catch { /* Keep the playlist title and link if the watch page is unavailable. */ }
+    }
+  }
+  await Promise.all(Array.from({length:4},worker))
+  return items.map(v=>({...v,published:dates.get(v.id)}))
+}
+
 export default async function sermons() {
   try {
-    const feed = await youtube('feeds/videos.xml?playlist_id=' + playlist)
+    const feed = await youtube('feeds/videos.xml?playlist_id=' + playlist).catch(()=>'')
     const videos = entries(feed)
-    if (!videos.length) throw Error('No public entries')
-    // YouTube limits Atom feeds to 15 entries, sometimes oldest first.
-    // Include recent channel uploads only when they also occur in this playlist.
-    if (videos.length >= 15) {
-      const channel = feed.match(/<yt:channelId>([\w-]+)<\/yt:channelId>/)?.[1]
+    if (videos.length < 3 || videos.length >= 15) {
       try {
-        const [page, uploads] = await Promise.all([
-          youtube('playlist?list=' + playlist),
-          youtube('feeds/videos.xml?channel_id=' + channel)
-        ])
-        const ids = new Set([...page.matchAll(/"(?:contentId|videoId)":"([\w-]{11})"/g)].map(m=>m[1]))
-        videos.push(...entries(uploads).filter(v => ids.has(v.id)))
+        const backup = await pageVideos(videos)
+        videos.push(...backup)
       } catch (error) { console.warn(error.message) }
     }
+    if (!videos.length) throw Error('No public entries')
     const latest = [...new Map(videos.map(v=>[v.id,v])).values()]
-      .sort((a,b)=>Date.parse(b.published)-Date.parse(a.published)).slice(0,3)
+      .sort((a,b)=>(Date.parse(b.published)||0)-(Date.parse(a.published)||0)).slice(0,3)
     return Response.json(latest,{headers:{
       'Cache-Control':'public, max-age=60',
       'Netlify-CDN-Cache-Control':'public, durable, s-maxage=600, stale-while-revalidate=3600, stale-if-error=86400'
