@@ -78,7 +78,7 @@ if (q('.front')) {
       const videos = await response.json()
       const signature = JSON.stringify(videos)
       if (!videos.length || signature === previous) return
-      const cards = videos.map(({id,title,published})=>{
+      const cards = videos.map(({id,title,published,relative})=>{
         const card = q('#sermon-template').content.firstElementChild.cloneNode(true)
         card.href = 'https://www.youtube.com/watch?v=' + id + '&list=' + playlist
         card.querySelector('img').src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'
@@ -89,7 +89,8 @@ if (q('.front')) {
         if (published) {
           date.dateTime = published
           date.textContent = "Published " + format.format(new Date(published))
-        } else date.remove()
+        } else if (relative) date.textContent = relative
+        else date.remove()
         return card
       })
       q('#latest-sermon').href = cards[0].href

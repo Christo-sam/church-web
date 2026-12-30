@@ -15,6 +15,16 @@ function entries(xml) {
 
 // The public playlist page can still be available when YouTube's Atom feed is down.
 const dates = new Map()
+// Some YouTube responses expose only a relative age. Use it for ranking,
+// never for generating an invented calendar date. Ties keep playlist order.
+function age(v) {
+  if (!v.relative && v.published) return (Date.now()-Date.parse(v.published))/1000
+  const match = v.relative?.match(/(\d+)\s*(sec|min|hour|hr|day|week|wk|month|mo|year|yr)/i)
+  if (!match) return Infinity
+  const seconds = {sec:1,min:60,hour:3600,hr:3600,day:86400,week:604800,wk:604800,
+    month:2629800,mo:2629800,year:31557600,yr:31557600}
+  return Number(match[1])*seconds[match[2].toLowerCase()]
+}
 function playlistItems(html) {
   const data = html.match(/ytInitialData\s*=\s*(\{.*?\});\s*<\/script>/s)
   if (!data) return []
@@ -29,7 +39,10 @@ function playlistItems(html) {
         row?.title?.runs?.map(run=>run.text).join('') ?? row?.title?.simpleText
       if (/^[\w-]{11}$/.test(id) && title && row?.isPlayable !== false &&
           !/^\[?(Private|Deleted) video\]?$/i.test(title)) {
-        items.set(id,{id,title: title.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')})
+        const rows = card?.metadata?.lockupMetadataViewModel?.metadata?.contentMetadataViewModel?.metadataRows || []
+        const relative = rows.flatMap(r=>r.metadataParts || []).map(part=>part.text?.content)
+          .find(text=>/\bago$/i.test(text)) || row?.publishedTimeText?.simpleText
+        items.set(id,{id,relative,title: title.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')})
       }
       return
     }
@@ -43,7 +56,8 @@ async function pageVideos(known) {
   const items = playlistItems(await youtube('playlist?list=' + playlist + '&hl=en'))
   for (const v of known) dates.set(v.id,v.published)
   // Limit outbound requests and reuse publication dates across warm invocations.
-  const queue = items.filter(v=>!dates.has(v.id)).slice(0,15)
+  items.sort((a,b)=>age(a)-age(b))
+  const queue = items.slice(0,4).filter(v=>!dates.has(v.id))
   async function worker() {
     while (queue.length) {
       const {id} = queue.shift()
@@ -71,7 +85,7 @@ export default async function sermons() {
     }
     if (!videos.length) throw Error('No public entries')
     const latest = [...new Map(videos.map(v=>[v.id,v])).values()]
-      .sort((a,b)=>(Date.parse(b.published)||0)-(Date.parse(a.published)||0)).slice(0,3)
+      .sort((a,b)=>a.published && b.published ? Date.parse(b.published)-Date.parse(a.published) : age(a)-age(b)).slice(0,3)
     return Response.json(latest,{headers:{
       'Cache-Control':'public, max-age=60',
       'Netlify-CDN-Cache-Control':'public, durable, s-maxage=600, stale-while-revalidate=3600, stale-if-error=86400'
