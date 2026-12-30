@@ -30,7 +30,7 @@ if (family) {
   frame.className = family.className
   frame.style.cssText = 'position:relative;overflow:hidden'
   const garden = new Image()
-  garden.alt = 'Church friends in the garden'
+  garden.alt = family.dataset.secondAlt || 'Church friends in the garden'
   garden.setAttribute('aria-hidden','true')
   garden.style.opacity = '0'
   family.replaceWith(frame)
@@ -46,6 +46,8 @@ if (family) {
   function showPhoto() {
     if (!garden.naturalWidth) return
     garden.style.transition = reduced.matches ? 'none' : 'opacity 650ms ease-in-out'
+    family.style.transition = garden.style.transition
+    family.style.opacity = requested ? '0' : '1'
     garden.style.opacity = requested ? '1' : '0'
     family.setAttribute('aria-hidden', String(requested))
     garden.setAttribute('aria-hidden', String(!requested))
@@ -58,8 +60,9 @@ if (family) {
       if (requested && !garden.srcset) {
         garden.fetchPriority = 'high'
         garden.sizes = family.sizes
-        garden.srcset = family.srcset.replaceAll('family.webp', 'garden.webp')
-        garden.src = '/photos/garden.webp'
+        const second = family.dataset.second || '/photos/garden.webp'
+        garden.srcset = family.srcset.replaceAll(family.getAttribute('src').replace(/^\/?/, '/'),second)
+        garden.src = second
       }
       showPhoto()
     })

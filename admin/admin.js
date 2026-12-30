@@ -1,15 +1,15 @@
 const el = id => document.getElementById(id)
 const editor = el('editor'), fields = editor.elements
 const notice = message => el('notice').textContent = message
-const endpoint = 'https://api.github.com/repos/Christo-sam/church-web/contents/'
-let events, original, editing, dirty = false, busy = false
+const endpoint = 'https://api.github.com/repos/Christo-sam/church-web/'
+let events, original, site, savedSite, preparing = false, editing, dirty = false, busy = false
 const photos = new Map()
 const stamp = value => value.replace('T',' ') + ' IST'
 
 // Keep only images referenced by an unpublished draft.
 function releaseUnusedPhotos() {
   for (const [path, photo] of photos) {
-    if (events.some(event => event.image === path)) continue
+    if (events?.some(event => event.image === path) || Object.values(site?.photos || {}).some(slot => slot.src === path)) continue
     URL.revokeObjectURL(photo.url)
     photos.delete(path)
   }
@@ -51,7 +51,16 @@ function render() {
 function controls() {
   el('list').inert = busy || !editor.hidden
   el('add').disabled = busy || !events || !editor.hidden
-  el('publish').disabled = busy || !dirty || !editor.hidden
+  const unsaved = dirty || (site && JSON.stringify(site) !== JSON.stringify(savedSite))
+  for (const section of document.querySelectorAll('.panel:not(#events)')) section.inert = busy || !site
+  for (const button of document.querySelectorAll('nav button')) {
+    button.disabled = busy || !editor.hidden || (!site && button.dataset.page !== 'events')
+  }
+  el('publish').disabled = busy || preparing || !unsaved || !editor.hidden
+  el('status').textContent = busy ? 'Publishing…' : preparing ? 'Preparing photo…' :
+    !editor.hidden ? 'Save or cancel your event draft before switching sections.' :
+    unsaved ? 'Unpublished changes · Publish below when ready.' :
+    site ? 'No unpublished changes.' : 'Loading website content…'
 }
 function changed() {
   dirty = true
@@ -108,7 +117,7 @@ fields.clearPhoto.onchange = ()=>{
   fields.photo.value = ''
   preview(fields.clearPhoto.checked ? '' : events[editing]?.image)
 }
-async function prepare(file) {
+async function prepare(file, prefix='event') {
   if(file.size > 15000000) throw Error('Choose an image smaller than 15 MB.')
   const bitmap = await createImageBitmap(file)
   const canvas = document.createElement('canvas')
@@ -119,7 +128,7 @@ async function prepare(file) {
   bitmap.close()
   const encoded = canvas.toDataURL('image/jpeg',.88).split(',')[1]
   if(!encoded) throw Error('Could not prepare the banner.')
-  const path = '/photos/event-'+crypto.randomUUID()+'.jpg'
+  const path = '/photos/'+prefix+'-'+crypto.randomUUID()+'.jpg'
   photos.set(path,{encoded,url:URL.createObjectURL(file)})
   return path
 }
@@ -139,44 +148,203 @@ editor.onsubmit = async e=>{
   } catch(err) { notice('Choose a valid JPG, PNG or WebP. '+err.message) }
   finally { editor.inert=false }
 }
+const slotInfo = {
+  home1:['Home · First photo','Main group portrait. A 4:3 photo works best.'],
+  home2:['Home · Second photo','Also used behind the home section. Choose a 4:3 photo.'],
+  faith:['Faith is better together','The About Us photo on the homepage.'],
+  parallax:['Life at ElShaddai','The wide parallax photo above Explore Photos.'],
+  contact:['Reach Out','Wide banner above the contact form.'],
+  groupsBanner:['Home Groups · Banner','Wide photo behind the page title.'],
+  groupsPhoto:['Home Groups · What to expect','Photo alongside the group description.'],
+  kids:['Kids and Teens','Main photo on the Kids and Teens page.'],
+  retreat:['Church Retreat','Wide photo behind the retreat title.']
+}
+function page(id) {
+  for (const section of document.querySelectorAll('.panel')) section.hidden = section.id !== id
+  for (const button of document.querySelectorAll('nav button')) button.setAttribute('aria-pressed',button.dataset.page===id)
+  notice('')
+}
+for (const button of document.querySelectorAll('nav button')) button.onclick=()=>page(button.dataset.page)
+
+function add(parent,tag,text) {
+  const node=document.createElement(tag)
+  if (text) node.textContent=text
+  parent.append(node)
+  return node
+}
+function input(parent,label,object,key,type='text',limit=120) {
+  const field=add(add(parent,'label',label),type==='textarea'?'textarea':'input')
+  if (type==='textarea') field.rows=9
+  else field.type=type
+  field.required = key!=='alt'
+  field.maxLength=limit
+  field.value=object[key]
+  field.oninput=()=>{
+    field.setCustomValidity('')
+    object[key]=field.value
+    controls()
+  }
+  return field
+}
+function renderSlots(){
+  el('slots').replaceChildren()
+  for(const [key,[title,info]] of Object.entries(slotInfo)){
+    const item=site.photos[key]
+    const card=add(el('slots'),'article')
+    add(card,'h3',title)
+    add(card,'small',info)
+    const img=add(card,'img')
+    img.alt=title+' preview'
+    img.loading='lazy'
+    const upload=add(add(card,'label','Replace photo'),'input')
+    upload.type='file'
+    upload.accept='image/jpeg,image/webp,image/png'
+    const alt=input(card,'Image description',item,'alt','text',220)
+    const undo=add(card,'button','Undo photo change')
+    function refresh(){
+      img.onerror=()=>{img.onerror=null;img.src=photos.get(item.src)?.url || item.src}
+      img.src=photos.get(item.src)?.url || '/.netlify/images?url='+item.src+'&w=640&fm=webp&q=82'
+      undo.hidden=item.src===savedSite.photos[key].src
+      releaseUnusedPhotos()
+      controls()
+    }
+    undo.onclick=()=>{
+      Object.assign(item,savedSite.photos[key])
+      alt.value=item.alt
+      refresh()
+    }
+    upload.onchange=async()=>{
+      const file=upload.files[0]
+      if(!file) return
+      preparing=true
+      el('slots').inert=true
+      notice('')
+      controls()
+      try {
+        item.src=await prepare(file,key)
+        alt.value=item.alt=''
+        notice('Photo ready. Add a description for visitors using screen readers.')
+      } catch(err) {
+        notice('Could not prepare this photo. '+err.message)
+      } finally {
+        preparing=false
+        upload.value=''
+        el('slots').inert=false
+        refresh()
+      }
+    }
+    refresh()
+  }
+}
+function renderTimes(){
+  const rows=site.meeting.rows
+  el('times').replaceChildren()
+  for (const [i,row] of rows.entries()){
+    const line=add(el('times'),'article')
+    input(line,'Time (IST)',row,'time','time')
+    input(line,'Activity',row,'label')
+    const remove=add(line,'button','Remove')
+    remove.disabled=rows.length===1
+    remove.setAttribute('aria-label','Remove activity '+(i+1))
+    remove.onclick=()=>{rows.splice(i,1);renderTimes();controls()}
+  }
+}
+el('addRow').onclick=()=>{
+  site.meeting.rows.push({time:'',label:''})
+  renderTimes()
+  controls()
+  el('times').lastElementChild.querySelector('input').focus()
+}
+function renderSite(){
+  renderSlots()
+  el('meetingFields').replaceChildren()
+  const intro=add(el('meetingFields'),'article')
+  input(intro,'Heading',site.meeting,'heading','text',50)
+  input(intro,'Highlighted line',site.meeting,'accent','text',50)
+  input(intro,'Service name',site.meeting,'service','text',65)
+  renderTimes()
+  el('readings').replaceChildren()
+  site.sermons.forEach((sermon,i)=>{
+    const card=add(el('readings'),'article')
+    add(card,'h3','Sermon '+(i+1))
+    input(card,'Bible reference',sermon,'reference')
+    input(card,'Title',sermon,'title')
+    input(card,'Sermon text',sermon,'body','textarea',16000)
+  })
+  controls()
+}
+function validSite(){
+  for(const field of document.querySelectorAll('.panel:not(#events) :is(input,textarea)')){
+    if (!field.required) continue
+    field.setCustomValidity(field.value.trim()?'':'Please fill in this field.')
+    if (!field.checkValidity()){
+      page(field.closest('.panel').id)
+      field.reportValidity()
+      return false
+    }
+  }
+  return true
+}
+
+// Upload blobs first, then publish the JSON and photos in a single commit.
+// A non-fast-forward update fails if main changes while the upload is running.
 async function publish() {
-  const token = el('key').value.trim()
+  if(!validSite())return
+  const token=el('key').value.trim()
   el('key').value=''
-  if (!token) return notice('Enter your GitHub token to publish.')
+  if(!token) return notice('Enter your GitHub token to publish.')
   busy=true
   controls()
   notice('Checking GitHub…')
-  async function github(path, data) {
+  async function github(path,data,method=data?'POST':'GET'){
     const response=await fetch(endpoint+path,{
       headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-      method:data?'PUT':'GET',body:data?JSON.stringify({...data,branch:'main'}):undefined,
-      cache:'no-store',redirect:'error'
+      method,body:data?JSON.stringify(data):undefined,cache:'no-store',redirect:'error'
     })
-    if(!response.ok) throw Error(response.status===409?'Another change was published. Reload before editing.':'GitHub returned '+response.status+'. Check token permissions and retry.')
+    if(!response.ok) throw Error(response.status===409||response.status===422?
+      'GitHub could not apply the update. Check for changes on main before retrying.':
+      'GitHub returned '+response.status+'. Check your token permissions and retry.')
     return response.json()
   }
-  try {
-    const latest = await github('events.json?ref=main')
-    const source = new TextDecoder().decode(Uint8Array.from(atob(latest.content),c=>c.charCodeAt(0)))
-    if (source.trim()!==original.trim()) throw Error('Events changed on GitHub. Reload after the latest deployment to avoid overwriting them.')
-    for (const item of events) {
-      const photo=photos.get(item.image)
-      if (!photo || photo.uploaded) continue
-      notice('Uploading banner…')
-      await github(item.image.slice(1),{message:'Add event banner',content:photo.encoded})
-      photo.uploaded=true
+  try{
+    const head=await github('commits/main')
+    const tree=[]
+    const changes=[]
+    if(dirty) changes.push(['events.json',JSON.parse(original),events])
+    if(site && JSON.stringify(site)!==JSON.stringify(savedSite)){
+      site.meeting.rows.sort((a,b)=>a.time.localeCompare(b.time))
+      changes.push(['site-content.json',savedSite,site])
     }
-    const next=JSON.stringify(events,null,2)+'\n'
-    const content=btoa(Array.from(new TextEncoder().encode(next),n=>String.fromCharCode(n)).join(''))
-    await github('events.json',{message:'Update upcoming events',content,sha:latest.sha})
-    original=next
+    for(const [path,previous,value] of changes){
+      const latest=await github('contents/'+path+'?ref='+head.sha)
+      const raw=new TextDecoder().decode(Uint8Array.from(atob(latest.content),c=>c.charCodeAt(0)))
+      if(JSON.stringify(JSON.parse(raw))!==JSON.stringify(previous)) throw Error('This content changed on GitHub. Copy your edits before reloading to avoid overwriting newer changes.')
+      tree.push({path,mode:'100644',type:'blob',content:JSON.stringify(value,null,2)+'\n'})
+    }
+    for(const [path,photo] of photos){
+      if(photo.published)continue
+      notice('Uploading '+path.split('/').pop()+'…')
+      const blob=await github('git/blobs',{content:photo.encoded,encoding:'base64'})
+      tree.push({path:path.slice(1),mode:'100644',type:'blob',sha:blob.sha})
+    }
+    const snapshot=await github('git/trees',{base_tree:head.commit.tree.sha,tree})
+    const commit=await github('git/commits',{message:'Update church website content',tree:snapshot.sha,parents:[head.sha]})
+    await github('git/refs/heads/main',{sha:commit.sha,force:false},'PATCH')
+    for(const photo of photos.values()){photo.published=true;delete photo.encoded}
+    if(events)original=JSON.stringify(events)
     dirty=false
+    if(site){savedSite=structuredClone(site);renderSite()}
     notice('Saved to GitHub. Netlify will update the website shortly.')
-  } catch(err) { notice(err.message) }
-  finally { busy=false;controls() }
+  }catch(err){notice(err.message)}
+  finally{busy=false;controls()}
 }
 el('publish').onclick=publish
-window.onbeforeunload=e=>{if(dirty||!editor.hidden){e.preventDefault();e.returnValue=''}}
+window.onbeforeunload=e=>{
+  if(dirty||preparing||busy||!editor.hidden||(site&&JSON.stringify(site)!==JSON.stringify(savedSite))){
+    e.preventDefault()
+    e.returnValue=''
+  }
+}
 controls()
 fetch('/events.json',{cache:'no-store'}).then(async response=>{
   if(!response.ok) throw Error()
@@ -184,3 +352,9 @@ fetch('/events.json',{cache:'no-store'}).then(async response=>{
   events=JSON.parse(original)
   render()
 }).catch(()=>{el('list').textContent='Could not load events. Refresh to try again.'})
+fetch('/site-content.json',{cache:'no-store'}).then(async response=>{
+  if(!response.ok) throw Error()
+  site=await response.json()
+  savedSite=structuredClone(site)
+  renderSite()
+}).catch(()=>{notice('Could not load page content. Refresh to try again.')})

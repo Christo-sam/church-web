@@ -1,0 +1,80 @@
+{
+  "photos": {
+    "home1": {
+      "src": "/photos/family.webp",
+      "alt": "The ElShaddai congregation gathered for a group portrait"
+    },
+    "home2": {
+      "src": "/photos/garden.webp",
+      "alt": "Church friends in the garden"
+    },
+    "faith": {
+      "src": "/photos/gathering.png",
+      "alt": "ElShaddai church members gathered in a circle"
+    },
+    "parallax": {
+      "src": "/photos/worship.jpeg",
+      "alt": "Musicians leading worship at ElShaddai Church"
+    },
+    "contact": {
+      "src": "/gathering.webp",
+      "alt": ""
+    },
+    "groupsBanner": {
+      "src": "/gathering.webp",
+      "alt": ""
+    },
+    "groupsPhoto": {
+      "src": "/community.webp",
+      "alt": "Friends talking over tea"
+    },
+    "kids": {
+      "src": "/kids-teens/kids.avif",
+      "alt": "Three children smiling together in the mountains"
+    },
+    "retreat": {
+      "src": "/photos/garden.webp",
+      "alt": "ElShaddai friends together in the garden"
+    }
+  },
+  "meeting": {
+    "heading": "Our Sunday",
+    "accent": "Meeting Details",
+    "service": "Sunday Service",
+    "rows": [
+      {
+        "time": "09:00",
+        "label": "Sunday School"
+      },
+      {
+        "time": "10:00",
+        "label": "Malayalam & Hindi Worship"
+      },
+      {
+        "time": "11:00",
+        "label": "Sermon"
+      },
+      {
+        "time": "12:00",
+        "label": "Meet & Greet"
+      }
+    ]
+  },
+  "sermons": [
+    {
+      "reference": "Luke 19:1–10",
+      "title": "A seat at the table",
+      "body": "Zacchaeus climbed a tree because he wanted a glimpse of Jesus. He probably expected to go home unnoticed. Instead, Jesus stopped, called him by name and asked to stay at his house.\n\nThe crowd saw a tax collector who had taken too much. Jesus saw someone worth sitting down with. That welcome changed what Zacchaeus did with his money. He offered to repay the people he had cheated.\n\nThink about the tables you sit around this week. Who usually gets left out? Make one invitation, and leave enough time to listen."
+    },
+    {
+      "reference": "Matthew 6:25–34",
+      "title": "When worry fills the day",
+      "body": "Jesus asks his listeners to look at the birds. Imagine taking that instruction seriously in the middle of a busy morning. For a moment, the list in your head goes quiet enough to hear a sparrow.\n\nJesus knows that food and clothing matter. He teaches us to bring those needs to a Father who already knows them. We can ask for help with today before we try to carry tomorrow.\n\nName one concern in prayer. Then think of someone whose burden you could share with a meal, a phone call or an hour of your time."
+    },
+    {
+      "reference": "Luke 10:25–37",
+      "title": "Who is my neighbour?",
+      "body": "The Samaritan saw a wounded stranger on the road. He stopped, dressed the man’s wounds and found him a safe place to rest. Then he arranged to come back.\n\nWe often remember the moment he stopped. The promise to return matters too. Love has a place in our calendar after the first rush of compassion fades.\n\nWho did you promise to check on recently? Set aside time today to follow through."
+    }
+  ]
+}

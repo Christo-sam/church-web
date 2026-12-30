@@ -717,3 +717,8 @@ details[data-closing] summary:after{content:'+'}
  .readings small{font-size:.8rem}
  .welcome h1{font-size:clamp(30px,9vw,42px)}
 }
+
+/* Keep long schedules and readings accessible on small screens. */
+#meeting[open]{justify-content:safe center;overflow-y:auto;overflow-wrap:anywhere}
+#meeting[open]>:is(h2,h3,dl){flex:none}
+.readings{overflow-wrap:anywhere}
