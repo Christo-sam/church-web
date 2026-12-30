@@ -4,7 +4,7 @@
 const columns = [
   ['El-Shaddai Church', [
     ['Home', '#home', 1],
-    ['About Us', '#about', 2],
+    ['About Us', '/about-us/', 2],
     ['Community', '#community', 4],
     ['Sermons', '#sermons', 5],
     ['Gallery', '/gallery/', 6],

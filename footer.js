@@ -7,7 +7,7 @@
     <div>
       <h3>El-Shaddai Church</h3>
       <a href="/#home">Home</a>
-      <a href="/#about">About us</a>
+      <a href="/about-us/">About us</a>
       <a href="/#sermons">Sermons</a>
       <a href="/reach-out/">Reach out</a>
     </div>

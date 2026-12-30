@@ -79,7 +79,7 @@ if (q('.front')) {
     const current = '#' + sections[index]?.id
     if (current === active) return
     links.forEach(link => {
-      const target = link.pathname === '/gallery/' ? '#gallery' : link.hash
+      const target = link.pathname === '/gallery/' ? '#gallery' : link.pathname === '/about-us/' ? '#about' : link.hash
       if (target === current) link.setAttribute('aria-current', 'location')
       else link.removeAttribute('aria-current')
     })

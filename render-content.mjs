@@ -32,7 +32,7 @@ const readings=sermons.map(({reference,title,body})=>`<details name="sermons">
   ${body.trim().split(/\n\s*\n/).map(p=>'<p>'+escape(p).replaceAll('\n','<br>')+'</p>').join('\n')}
 </details>`)
 // Build the shared header into each page before it reaches the browser.
-for (const path of [...Object.keys(pages), 'gallery/index.html', 'explore/index.html']) {
+for (const path of [...Object.keys(pages), 'gallery/index.html', 'explore/index.html', 'about-us/index.html']) {
   const page = '/' + path.replace(/index\.html$/, '')
   const header = '<!-- site-navigation -->'
   let html = replace(read(path), /<!-- site-navigation -->(?:\s*<header>[\s\S]*?<\/header>)?/, header + '\n' + navigation(page))
