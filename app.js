@@ -1,11 +1,28 @@
 const q=s=>document.querySelector(s)
-function menu(open){
- q('#links').classList.toggle('open',open)
- q('#menu').setAttribute('aria-expanded',open)
- q('#menu').textContent=open?'×':'☰'
+const toggle = q('#menu')
+const panel = q('#links')
+function menu(open) {
+  toggle.setAttribute('aria-expanded', String(open))
+  toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu')
+  document.documentElement.classList.toggle('menu-open', open)
+  panel.inert = !open
+  for (const el of document.querySelectorAll('body > main, body > footer')) el.inert = open
+  if (open) panel.querySelector('.menu-inner').scrollTop = 0
 }
-document.addEventListener('click',e=>menu(e.target===q('#menu')&&!q('#links').classList.contains('open')))
-document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)})
+toggle.addEventListener('click', () => menu(panel.inert))
+q('header').addEventListener('click', event => {
+  const link = event.target.closest('a')
+  if (!link || panel.inert) return
+  menu(false)
+  if (link.hash && link.pathname === location.pathname) openMinistry(link.hash)
+})
+document.addEventListener('keydown', event => {
+  if (!panel.inert && event.key === 'Escape') {
+    menu(false)
+    toggle.focus()
+  }
+})
+window.addEventListener('pageshow', () => { if (!panel.inert) menu(false) })
 const family = q('.welcome img.heroImage')
 if (family) {
   // Stack both portraits in the same responsive frame so reversing a fade is seamless.
@@ -56,7 +73,7 @@ if (q('.front')) {
     pending = false
     const marker = q('header').offsetHeight + window.innerHeight * .28
     const index = sections.findLastIndex(section => section.getBoundingClientRect().top <= marker)
-    const current = links.find(link => (link.hash || '#gallery') === '#' + sections[index]?.id)
+    const current = links.find(link => (link.hash || (link.pathname === '/gallery/' && '#gallery')) === '#' + sections[index]?.id)
     if (current === active) return
     links.forEach(link => link.removeAttribute('aria-current'))
     current?.setAttribute('aria-current','location')
