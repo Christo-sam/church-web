@@ -16,7 +16,7 @@ const headers = {
   'Netlify-CDN-Cache-Control':'no-store',
   'X-Robots-Tag':'noindex, nofollow',
   'X-Content-Type-Options':'nosniff',
-  'Referrer-Policy':'no-referrer',
+  'Referrer-Policy':'same-origin',
   'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' https://api.github.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 }
 function reply(body,status=200,type='text/html',extra={}){
@@ -68,6 +68,7 @@ export default async function handler(request){
   if(path==='/admin/' || path==='/admin/index.html'){
     return expiry ? reply(read('admin/index.html').replace('SESSION_SECONDS',String(Math.floor((expiry-Date.now())/1000)))) : login()
   }
+  if(path==='/admin/login.js') return reply(read('admin/login.js'),200,'text/javascript')
   if(!expiry) return reply('Sign in required',401,'text/plain')
   if(path==='/admin/admin.js') return reply(read('admin/admin.js'),200,'text/javascript')
   if(path==='/admin/site-content.json') return reply(read('site-content.json'),200,'application/json')
