@@ -30,7 +30,7 @@ body>main>#home,body>main>.album-top,.connect>main{padding-top:var(--bar)}
 @media(max-width:660px){:root{--bar:78px}}
 .brand{font: bold 1.65rem Georgia,serif;letter-spacing:-1.2px;gap:8px}
 .brand img{flex:none;border-radius:50%;box-shadow:0 0 0 1px #fff9}
-small{display:block;font:600 .75rem Arial;letter-spacing:.4px;margin:4px 0 0 1px}
+small:not([hidden]){display:block;font:600 .75rem Arial;letter-spacing:.4px;margin:4px 0 0 1px}
 nav a,.info a{font-weight:500}
 nav a:hover,.info a:hover{color:var(--gold)}
 .pill{display:inline-flex;align-items:center;justify-content:center;font-size:1rem;line-height:1;font-weight:600;padding:0 30px;height:54px;border-radius:50px;color:#20180e;background:var(--gold);transition:.2s}
@@ -403,7 +403,7 @@ body:has(dialog[open]){overflow:hidden}
 .album-heading .label:after{content:'';background:currentColor;width:39px;height:2px}
 .album .album-heading h1{font-size:clamp(2.25rem,8.4vw,10rem);margin:20px 0 0;line-height:1.08}
 @media(max-width:660px){
- .front #home{background-image:linear-gradient(#12271eb5,#12271eeb 55%,#12271efa),url('/.netlify/images?url=/photos/garden.webp&w=960&fm=webp&q=69')}
+ .front #home{background-image:linear-gradient(#12271eb5,#12271eeb 55%,#12271efa),url('/.netlify/images?url=/photos/garden.webp&w=480&fm=webp&q=69')}
  .album-heading .label:after{width:23px}
 }
 @media(prefers-reduced-motion:no-preference){

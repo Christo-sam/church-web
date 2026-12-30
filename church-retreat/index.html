@@ -14,7 +14,7 @@
 <meta property="og:description" content="Join ElShaddai Church in Indore for our annual retreat. Find time for worship, prayer and friendship, and ask about the next gathering.">
 <meta property="og:image" content="https://elshaddaichurchofgod.netlify.app/.netlify/images?url=/photos/garden.webp&amp;w=1080&amp;fm=jpg&amp;q=82">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/style.css?v=edge3">
+<link rel="stylesheet" href="/style.css?v=audit1">
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
 </head>
 <body class="retreat">
@@ -54,7 +54,12 @@
 </header>
 <main>
   <div class="retreat-hero">
-    <img src="/photos/garden.webp" width="1536" height="1152" alt="ElShaddai friends together in the garden" fetchpriority="high">
+    <img sizes="(max-width: 720px) 90vw, 82vw"
+      srcset="/.netlify/images?url=/photos/garden.webp&amp;w=640&amp;fm=webp&amp;q=82 640w,
+              /.netlify/images?url=/photos/garden.webp&amp;w=960&amp;fm=webp&amp;q=82 960w,
+              /.netlify/images?url=/photos/garden.webp&amp;w=1080&amp;fm=webp&amp;q=82 1080w,
+              /photos/garden.webp 1536w"
+      src="/photos/garden.webp" width="1536" height="1152" alt="ElShaddai friends together in the garden" fetchpriority="high">
     <h1>Church Retreat</h1>
   </div>
   <section class="retreat-info">
@@ -70,5 +75,5 @@
   </section>
 </main>
 <script src="/footer.js"></script>
-<script src="/app.js?v=retreat1"></script>
+<script src="/app.js?v=audit1"></script>
 </body></html>

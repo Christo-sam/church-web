@@ -41,7 +41,6 @@ if (family) {
   }
   garden.decoding = 'async'
   garden.fetchPriority = 'low'
-  garden.src = '/.netlify/images?url=/photos/garden.webp&w=960&fm=webp&q=69'
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let requested = false
   function showPhoto() {
@@ -60,6 +59,7 @@ if (family) {
         garden.fetchPriority = 'high'
         garden.sizes = family.sizes
         garden.srcset = family.srcset.replaceAll('family.webp', 'garden.webp')
+        garden.src = '/photos/garden.webp'
       }
       showPhoto()
     })
@@ -97,12 +97,15 @@ if (q('.front')) {
   const list = q('#messages')
   const playlist = new URL(q('.playlist-link').href).searchParams.get('list')
   const format = new Intl.DateTimeFormat('en-IN',{dateStyle:'long',timeZone:'Asia/Kolkata'})
-  let previous = ''
+  let previous = '', pendingVideos = false, lastVideoCheck = 0
   async function refreshVideos() {
+    if (pendingVideos || Date.now() - lastVideoCheck < 60000) return
+    pendingVideos = true
     try {
       const response = await fetch('/.netlify/functions/sermons')
       if (!response.ok) throw Error('Playlist unavailable')
       const videos = await response.json()
+      lastVideoCheck = Date.now()
       const signature = JSON.stringify(videos)
       if (!videos.length || signature === previous) return
       const cards = videos.map(({id,title,published,relative})=>{
@@ -128,6 +131,7 @@ if (q('.front')) {
       // Leave the playlist link or the previous successful results available.
       console.warn(error.message)
     } finally {
+      pendingVideos = false
       list.setAttribute('aria-busy','false')
     }
   }

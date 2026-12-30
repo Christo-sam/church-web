@@ -6,7 +6,16 @@ let events, original, editing, dirty = false, busy = false
 const photos = new Map()
 const stamp = value => value.replace('T',' ') + ' IST'
 
+// Keep only images referenced by an unpublished draft.
+function releaseUnusedPhotos() {
+  for (const [path, photo] of photos) {
+    if (events.some(event => event.image === path)) continue
+    URL.revokeObjectURL(photo.url)
+    photos.delete(path)
+  }
+}
 function render() {
+  releaseUnusedPhotos()
   el('list').replaceChildren()
   if (!events.length) el('list').textContent = 'No upcoming events right now.'
   events.forEach((item,i) => {
@@ -46,9 +55,14 @@ function changed() {
   notice('Draft saved. Publish changes to update the website.')
   render()
 }
-function preview(path) {
+let previewURL
+function preview(path, file) {
+  if (previewURL) URL.revokeObjectURL(previewURL)
+  previewURL = file ? URL.createObjectURL(file) : null
+  if (previewURL) path = previewURL
   el('preview').hidden = !path
   if (path) el('preview').src = photos.get(path)?.url || path
+  else el('preview').removeAttribute('src')
 }
 function edit(i) {
   editing = i
@@ -63,11 +77,11 @@ function edit(i) {
   fields.title.focus()
 }
 el('add').onclick = ()=>edit(events.length)
-el('cancel').onclick = ()=>{editor.hidden=true;controls();notice(dirty?'Unpublished changes.':'')}
+el('cancel').onclick = ()=>{preview();editor.hidden=true;controls();notice(dirty?'Unpublished changes.':'')}
 fields.photo.onchange = ()=>{
   fields.clearPhoto.checked = false
   const file = fields.photo.files[0]
-  preview(file ? URL.createObjectURL(file) : events[editing]?.image)
+  preview(events[editing]?.image, file)
 }
 fields.clearPhoto.onchange = ()=>{
   fields.photo.value = ''
@@ -97,6 +111,7 @@ editor.onsubmit = async e=>{
     item.visible = fields.visible.checked
     item.image = fields.clearPhoto.checked ? '' : events[editing]?.image || ''
     if (fields.photo.files[0]) item.image = await prepare(fields.photo.files[0])
+    preview()
     events[editing]=item
     changed()
   } catch(err) { notice('Choose a valid JPG, PNG or WebP. '+err.message) }

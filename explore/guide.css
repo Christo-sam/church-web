@@ -37,7 +37,7 @@
 .places article { display: flex; flex-direction: column; }
 .scene { display: block; width: 100%; aspect-ratio: 1.7; object-fit: cover; object-position: center 44%; }
 div.scene {
-  background: url('/explore/places.webp') var(--x, .5%) var(--y, .5%) / 306% 318%;
+  background: url('/.netlify/images?url=/explore/places.webp&w=1050&fm=webp&q=76') var(--x, .5%) var(--y, .5%) / 306% 318%;
 }
 .scene-1,.scene-4 { --x: 50%; }
 .scene-2 { --x: 99.5%; }
