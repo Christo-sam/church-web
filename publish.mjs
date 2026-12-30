@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto"
 import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 mkdirSync('dist', { recursive: true })
-const privateFiles = new Set(['admin','netlify','dist','site-content.json','events.json','node_modules'])
+const privateFiles = new Set(['admin','netlify','dist','site-content.json','events.json','node_modules','package.json','package-lock.json'])
 for (const name of readdirSync('.')) {
   if (name.startsWith('.') || privateFiles.has(name) || /\.(mjs|toml|md)$/.test(name)) continue
   cpSync(name, 'dist/'+name, {recursive:true})

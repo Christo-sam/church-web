@@ -52,7 +52,7 @@ function controls() {
   el('list').inert = busy || !editor.hidden
   el('add').disabled = busy || !events || !editor.hidden
   const unsaved = dirty || !same(site,savedSite)
-  for (const mark of document.querySelectorAll('#aboutFields summary small')) {
+  for (const mark of document.querySelectorAll(':is(#aboutFields,#readings) summary small')) {
     mark.hidden = !mark.hasEdits()
   }
   for (const section of document.querySelectorAll('.panel:not(#events)')) section.inert = busy || preparing || !site
@@ -212,24 +212,28 @@ function input(parent,label,object,key,type='text',limit=120) {
   }
   return field
 }
-function renderAbout(){
-  const root=el('aboutFields')
+function accordion(root){
   const opened=root.querySelector('details[open]')?.id
   root.replaceChildren()
-  const about=site.about
-  function section(id,title,keys,photoKey){
+  return (id,title,hasEdits)=>{
     const fold=add(root,'details')
-    fold.id='about-'+id
-    fold.name='about-editors'
+    fold.id=id
+    fold.name=root.id+'-editors'
     fold.open=fold.id===opened
     const summary=add(fold,'summary',title)
-    const mark=add(summary,'small','Edited')
-    mark.hasEdits=()=>keys.some(key=>!same(about[key],savedSite.about[key])) ||
-      (photoKey && !same(site.photos[photoKey],savedSite.photos[photoKey]))
+    add(summary,'small','Edited').hasEdits=hasEdits
     fold.addEventListener('toggle',()=>{
       if(fold.open && fold.getBoundingClientRect().top<0) fold.scrollIntoView()
     })
     return add(fold,'div')
+  }
+}
+function renderAbout(){
+  const addFold=accordion(el('aboutFields'))
+  const about=site.about
+  function section(id,title,keys,photoKey){
+    return addFold('about-'+id,title,()=>keys.some(key=>!same(about[key],savedSite.about[key])) ||
+      (photoKey && !same(site.photos[photoKey],savedSite.photos[photoKey])))
   }
   function text(card,label,key,rows){
     const field=input(card,label,about,key,rows?'textarea':'text',rows?16000:180)
@@ -362,10 +366,9 @@ function renderSite(){
   input(intro,'Highlighted line',site.meeting,'accent','text',50)
   input(intro,'Service name',site.meeting,'service','text',65)
   renderTimes()
-  el('readings').replaceChildren()
+  const reading=accordion(el('readings'))
   site.sermons.forEach((sermon,i)=>{
-    const card=add(el('readings'),'article')
-    add(card,'h3','Sermon '+(i+1))
+    const card=reading('sermon-'+i,'Sermon '+(i+1)+' · '+sermon.title,()=>!same(sermon,savedSite.sermons[i]))
     input(card,'Bible reference',sermon,'reference')
     input(card,'Title',sermon,'title')
     input(card,'Sermon text',sermon,'body','textarea',16000)
@@ -509,20 +512,83 @@ fetch('/admin/site-content.json',{cache:'no-store'}).then(async response=>{
   if(location.hash==='#about') page('about')
 }).catch(()=>{notice('Could not load page content. Refresh to try again.')})
 
-// Hide a restored editor after logout or session expiry, including in other tabs.
-function lockEditor(){
+// Renew only after interaction. Timers and background requests never count as activity.
+const idleMs=Number(document.querySelector('meta[name="session-seconds"]').content)*1000
+const sessionChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('ecf-admin'):null
+let lastActivity=Date.now(), lastSent=lastActivity, timer, pending, locked=false
+function hideEditor(){
+  locked=true
+  clearTimeout(timer)
+  clearTimeout(pending)
   document.body.hidden=true
   window.onbeforeunload=null
+}
+function leave(){
+  hideEditor()
   location.replace('/admin/')
 }
-const sessionChannel = typeof BroadcastChannel==='function' ? new BroadcastChannel('ecf-admin') : null
-if(sessionChannel) sessionChannel.onmessage=()=>{document.body.hidden=true;window.onbeforeunload=null;location.replace("/")}
+function expire(){
+  hideEditor()
+  sessionChannel?.postMessage('logout')
+  const form=document.querySelector('header form')
+  const action=add(form,'input')
+  action.type='hidden'
+  action.name='action'
+  action.value='logout'
+  form.submit()
+}
+function checkIdle(){
+  if(locked) return
+  clearTimeout(timer)
+  const remaining=lastActivity+idleMs-Date.now()
+  if(remaining<=0) return expire()
+  el('idleWarning').hidden=remaining>60000
+  timer=setTimeout(checkIdle,remaining>60000?remaining-60000:remaining)
+}
+async function renew(){
+  pending=null
+  if(locked || lastSent>=lastActivity || Date.now()-lastActivity>=idleMs) return
+  lastSent=lastActivity
+  try{
+    const response=await fetch('/admin/',{method:'POST',body:new URLSearchParams({action:'activity'}),keepalive:true})
+    if(response.status===401) return leave()
+    if(!response.ok) throw Error()
+  }catch{
+    if(!locked) notice('Could not renew the session. Check your connection and copy any unsaved edits.')
+  }
+}
+function activity(event){
+  if(locked || !event.isTrusted) return
+  if(!el('idleWarning').hidden && event.type==='pointermove') return
+  if(el('idleWarning').contains(event.target) && event.type!=='click') return
+  const now=Date.now()
+  if(now-lastActivity>=idleMs) return expire()
+  if(now-lastActivity<500) return
+  lastActivity=now
+  sessionChannel?.postMessage(now)
+  checkIdle()
+  // Combine bursts of typing or scrolling into one request per 15 seconds.
+  if(!pending) pending=setTimeout(renew,Math.max(0,15000-(now-lastSent)))
+}
+for(const type of ['keydown','input','pointerdown','pointermove','touchstart','wheel','click','scroll']){
+  document.addEventListener(type,activity,{capture:true,passive:true})
+}
+if(sessionChannel){
+  sessionChannel.onmessage=({data})=>{
+    if(data==='logout'){hideEditor();location.replace('/');return}
+    if(typeof data==='number' && data>lastActivity){lastActivity=data;checkIdle()}
+  }
+  sessionChannel.postMessage(lastActivity)
+}
 document.querySelector('header form').addEventListener('submit',event=>{
   if ((busy || preparing || dirty || !editor.hidden || !same(site,savedSite)) &&
       !confirm('Sign out and discard unpublished changes?')) return event.preventDefault()
-  window.onbeforeunload=null
+  hideEditor()
   sessionChannel?.postMessage('logout')
 })
-window.addEventListener('pageshow',event=>{if(event.persisted) lockEditor()})
-const seconds=Number(document.querySelector('meta[name="session-seconds"]').content)
-setTimeout(lockEditor,Math.max(0,seconds*1000))
+window.addEventListener('pageshow',event=>{if(event.persisted) leave()})
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden) renew()
+  else checkIdle()
+})
+checkIdle()

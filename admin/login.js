@@ -6,5 +6,17 @@ function reveal(visible) {
 }
 toggle.hidden = false
 toggle.addEventListener('click', () => reveal(password.type === 'password'))
-password.form.addEventListener('submit', () => reveal(false))
-window.addEventListener('pageshow', () => reveal(false))
+const submit = password.form.querySelector('[type="submit"]')
+function loading(busy) {
+  reveal(false)
+  toggle.disabled = busy
+  submit.disabled = busy
+  submit.textContent = busy ? 'Signing in…' : 'Sign in'
+  password.form.setAttribute('aria-busy',String(busy))
+}
+password.form.addEventListener('submit', event => {
+  if (submit.disabled) return event.preventDefault()
+  document.querySelector('[role="alert"]').textContent = ''
+  loading(true)
+})
+window.addEventListener('pageshow', () => loading(false))
