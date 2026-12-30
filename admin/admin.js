@@ -152,7 +152,7 @@ const slotInfo = {
   home1:['Home · First photo','Main group portrait. A 4:3 photo works best.'],
   home2:['Home · Second photo','Also used behind the home section. Choose a 4:3 photo.'],
   faith:['Faith is better together','The About Us photo on the homepage.'],
-  parallax:['Life at ElShaddai','The wide parallax photo above Explore Photos.'],
+  parallax:['Life at El-Shaddai','The wide parallax photo above Explore Photos.'],
   contact:['Reach Out','Wide banner above the contact form.'],
   groupsBanner:['Home Groups · Banner','Wide photo behind the page title.'],
   groupsPhoto:['Home Groups · What to expect','Photo alongside the group description.'],

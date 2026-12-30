@@ -2,7 +2,7 @@
   "photos": {
     "home1": {
       "src": "/photos/family.webp",
-      "alt": "The ElShaddai congregation gathered for a group portrait"
+      "alt": "The El-Shaddai congregation gathered for a group portrait"
     },
     "home2": {
       "src": "/photos/garden.webp",
@@ -10,11 +10,11 @@
     },
     "faith": {
       "src": "/photos/gathering.png",
-      "alt": "ElShaddai church members gathered in a circle"
+      "alt": "El-Shaddai church members gathered in a circle"
     },
     "parallax": {
       "src": "/photos/worship.jpeg",
-      "alt": "Musicians leading worship at ElShaddai Church"
+      "alt": "Musicians leading worship at El-Shaddai Church"
     },
     "contact": {
       "src": "/gathering.webp",
@@ -34,7 +34,7 @@
     },
     "retreat": {
       "src": "/photos/garden.webp",
-      "alt": "ElShaddai friends together in the garden"
+      "alt": "El-Shaddai friends together in the garden"
     }
   },
   "meeting": {

@@ -1,4 +1,4 @@
-# ElShaddai Church of God Foundations
+# El-Shaddai Church of God Foundations
 
 [Live website](https://elshaddaichurchofgod.netlify.app/) · Indore, India
 

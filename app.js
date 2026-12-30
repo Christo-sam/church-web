@@ -266,7 +266,7 @@ if (reachForm) {
     event.preventDefault()
     const data = new FormData(reachForm)
     const topics = data.getAll('topic').join(', ')
-    const body = ['Hello ElShaddai Church,', '']
+    const body = ['Hello El-Shaddai Church,', '']
     if(topics) body.push('Interested in: '+topics)
     body.push(data.get('message'), '', 'From,', data.get('name'))
     if(data.get('phone')) body.push('Phone: '+data.get('phone'))

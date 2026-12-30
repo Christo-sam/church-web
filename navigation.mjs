@@ -2,7 +2,7 @@
 // Column order controls the full-screen menu. The optional third value
 // sets the link's position in the desktop bar. Omit it for menu-only links.
 const columns = [
-  ['ElShaddai Church', [
+  ['El-Shaddai Church', [
     ['Home', '#home', 1],
     ['About Us', '#about', 2],
     ['Community', '#community', 4],
@@ -36,7 +36,7 @@ export function navigation(page) {
       ${links.map(item => link(item)).join('\n      ')}
     </div>`).join('')
   return `<header>
-<a class="brand" href="${href('#home')}"><img src="/assets/seal-192.webp" width="62" height="62" alt=""><span>ElShaddai <small>Church of God Foundation</small></span></a>
+<a class="brand" href="${href('#home')}"><img src="/assets/seal-192.webp" width="62" height="62" alt=""><span>El-Shaddai <small>Church of God Foundation</small></span></a>
 <nav class="desktop-nav" aria-label="Main navigation">${desktop.map(item => link(item, true)).join('')}</nav>
 <button type="button" id="menu" aria-controls="links" aria-expanded="false" aria-label="Open menu"></button>
 <nav id="links" aria-label="Main navigation" inert>
