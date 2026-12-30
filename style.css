@@ -592,7 +592,7 @@ header .brand span{transition:opacity .25s}
  width:min(100%,920px);margin:auto;display:grid;grid-template-columns:1fr 1fr;
  padding-block:clamp(22px,5vh,70px);align-items:stretch
 }
-.menu-column{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start}
+.menu-column{display:flex;flex-direction:column;align-items:flex-start}
 .menu-title{color:#c7b79d;text-transform:uppercase;font:500 clamp(10px,2.94vw,15px)/1.2 Arial,sans-serif;margin-bottom:1.2em}
 #links a{display:flex;align-items:center;min-height:clamp(40px,6.5dvh,72px);font:600 clamp(17px,min(5.1vw,5.4vh),50px)/1.15 Arial,sans-serif;letter-spacing:-.035em;transition:color .2s,transform .25s}
 #links .menu-column:last-child a{font-size:clamp(15px,min(4.3vw,4vh),34px);font-weight:400;letter-spacing:-.02em}
