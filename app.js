@@ -153,6 +153,18 @@ if ('IntersectionObserver' in window) {
   motion.addEventListener?.('change',syncMotion)
 }
 
+// Older browsers may not support exclusive details groups.
+if (!('name' in document.createElement('details'))) {
+  document.querySelectorAll('details[name]').forEach(item => {
+    item.addEventListener('toggle', () => {
+      if (!item.open) return
+      item.parentElement.querySelectorAll('details[open]').forEach(other => {
+        if (other !== item && other.getAttribute('name') === item.getAttribute('name')) other.open = false
+      })
+    })
+  })
+}
+
 function openMinistry(hash) {
   const section = document.getElementById(hash.slice(1))
   if (section?.matches('#community details')) section.open = true
@@ -167,7 +179,11 @@ openMinistry(location.hash)
 const reachForm = q('#reachForm')
 if (reachForm) {
   const group = q('#group')
-  if (new URLSearchParams(location.search).get('interest') === 'home-groups') group.checked = true
+  const interest = new URLSearchParams(location.search).get('interest')
+  if (interest === 'home-groups') group.checked = true
+  if (interest === 'kids-teens' || interest === 'church-retreat') {
+    document.getElementById(interest).checked = true
+  }
   const message = reachForm.elements.message
   function hint(){
     message.placeholder = group.checked ? 'Which area of Indore do you live in?' : 'What would you like to share?'
