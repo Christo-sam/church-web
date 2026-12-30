@@ -1,7 +1,7 @@
 .journey{width:min(88%,1460px);margin:clamp(3rem,7vw,8rem) auto}
 .journey h1{font:900 min(11.6vw,192px)/1 Arial,sans-serif;letter-spacing:-.075em;text-transform:uppercase;margin:1rem 0 6vw}
 .chapters section{
-  position:relative;background:#f4ead5;padding:clamp(22px,3.6vw,64px);
+  position:relative;background:#f4ead5;padding:clamp(22px,4svh,52px) clamp(22px,3.6vw,64px);
   border-radius:clamp(16px,2vw,34px);margin-top:3rem;
   min-height:calc(92svh - var(--bar))
 }
@@ -14,18 +14,40 @@
 .chapters h3{margin:0;font-size:1.15rem}
 .chapters p{font-size:clamp(.96rem,1.14vw,1.25rem);line-height:1.5;margin:.8em 0 0}
 .chapters img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;align-self:center}
+.identity h2{margin-bottom:clamp(14px,1.4vw,22px)}
+.identity p:first-child{margin-top:0}
+.identity h3{margin-top:clamp(22px,2vw,32px)}
+.identity ul{margin:.45rem 0 0;padding-left:1.3em;font-size:clamp(.96rem,1.14vw,1.25rem)}
+.identity h3+p{margin-top:.45rem}
+.chapters .values{gap:1rem}
+.values>div{
+  display:grid;grid-template-columns:1fr auto;gap:1rem;
+  padding:clamp(16px,1.7vw,24px);border:1px solid #364442;
+  min-height:clamp(185px,26svh,250px);grid-template-rows:auto 1fr;row-gap:1.6rem
+}
+.values h3{grid-column:1/-1}
+.values p{margin:0;max-width:58ch;align-self:start}
+.values svg{align-self:end;width:clamp(42px,5vw,72px);fill:none;stroke:#364442;stroke-width:1.2}
+.values>div:last-child:nth-child(odd){grid-column:1/-1;min-height:clamp(155px,20svh,190px)}
 .invite{display:flex;justify-content:center;gap:2rem;margin-top:3rem}
 @media(max-width:900px){
   .journey .label{font-size:.65rem;letter-spacing:.09em}
   .chapters section>div{grid-template-columns:1fr 1fr;gap:1rem .65rem}
   .chapters section>div>div{grid-column:1/-1}
-  .chapters img{border-radius:9px}
+  .chapters img{border-radius:9px;grid-column:1/-1}
   .chapters section{margin-top:1.6rem}
+  .values>div,.values>div:last-child:nth-child(odd){min-height:0}
+  .values svg{width:36px}
 }
 /* Native scrolling stacks the chapters. Tall chapters scroll past the
    header before pinning so their final lines stay reachable. */
 @media(prefers-reduced-motion:no-preference) and (min-height:600px){
-  .chapters section{position:sticky;top:min(var(--bar), calc(100svh - var(--height, 100svh) - 12px))}
+  .chapters section{position:sticky;top:min(calc(var(--bar) + clamp(14px,2vw,28px)), calc(100svh - var(--height, 100svh) - 12px))}
   .journey h1{animation:journey-in .9s ease-out both}
 }
 @keyframes journey-in{from{opacity:0;transform:translateY(20px)}}
+@media(min-width:901px) and (max-height:750px){
+  .chapters section{padding-block:20px}
+  .chapters h2{font-size:min(5vw,3.5rem);margin-top:12px}
+  .identity h3{margin-top:20px}
+}
