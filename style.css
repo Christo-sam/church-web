@@ -14,15 +14,15 @@ body>header{
  position:sticky;top:0;z-index:20;min-height:var(--bar);padding:10px 5%;
  color:white;
 }
-/* Isolate the header blur so the menu can blur the page underneath it. */
+/* Filter the backdrop separately to keep white controls legible over light sections. */
 body>header::before{
- content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:#142a22ed;
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgba(0,0,0,.58);
 }
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  body>header::before{
-  background:linear-gradient(105deg,rgba(17,38,30,.75),rgba(19,41,35,.63));
-  -webkit-backdrop-filter:blur(18px) saturate(145%);
-  backdrop-filter:blur(18px) saturate(145%)
+  background:linear-gradient(115deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+  -webkit-backdrop-filter:blur(14px) saturate(35%) brightness(.43);
+  backdrop-filter:blur(14px) saturate(35%) brightness(.43)
  }
 }
 body>main{margin-top:calc(-1 * var(--bar))}
@@ -651,10 +651,27 @@ header .brand span{transition:opacity .25s}
 @media(max-width:720px){
  .retreat main{padding-inline:5vw;padding-bottom:64px}
  .retreat-hero{aspect-ratio:1.16}
- .retreat-hero h1{font-size:11vw}
+ .retreat-hero h1{font-size:clamp(27px,8.5vw,48px)}
+ .retreat-info h2{font-size:clamp(23px,6.2vw,28px)}
+ .retreat-info p,.retreat-invite{font-size:15px}
  .retreat-info{grid-template-columns:1fr;gap:32px}
- .retreat-time{display:flex;align-items:center;gap:14px;font-size:26px}
+ .retreat-time{display:flex;align-items:center;gap:14px;font-size:23px}
  .retreat-time span{margin:0}
 }
 details[data-closing] summary:after{content:'+'}
 #church-retreat .group-link{margin-right:24px}
+
+@media(prefers-reduced-motion:no-preference){
+ .retreat-hero h1{animation:retreat-title .85s cubic-bezier(.2,.7,.24,1) .1s backwards}
+ @keyframes retreat-title{
+  from{opacity:0;transform:translateY(.32em)}
+  to{opacity:1;transform:translateY(0)}
+ }
+}
+@media(min-width:1031px) and (min-height:501px){
+ .menu-columns{padding-block:2dvh}
+ .menu-column{row-gap:clamp(8px,1.5dvh,20px)}
+ .menu-title{margin-bottom:.5em}
+ #links a{font-size:clamp(24px,min(4vw,4.8vh),48px)}
+ .menu-art{font-size:min(7vw,6.5vh)}
+}

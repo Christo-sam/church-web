@@ -3,7 +3,6 @@
   background: #000;
   color: #fff;
 }
-.city-guide > header::before { background: rgb(0 0 0 / 65%); }
 .city-banner { padding-top: var(--bar); }
 .city-banner img {
   display: block;
