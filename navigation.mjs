@@ -14,9 +14,7 @@ const columns = [
     ['Sundays', '#sundays', 3],
     ['Home Groups', '/home-groups/'],
     ['Kids and Teens', '/kids-teens/'],
-    ['Serve With Us', '#serve'],
-    ['Church Retreat', '/church-retreat/'],
-    ['Explore Indore', '/explore/']
+    ['Church Retreat', '/church-retreat/']
   ]]
 ]
 
