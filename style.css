@@ -730,3 +730,9 @@ details[data-closing] summary:after{content:'+'}
   #photos a.waiting:not(:focus-visible),#photos a.waiting img{transform:none}
   .connect main{animation:none}
 }
+
+/* Keep the retreat group in full width and the title above the back row. */
+.retreat-group{aspect-ratio:1.6}
+.retreat-group img{z-index:-2;object-position:50% 60%;filter:none}
+.retreat-group::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0008,transparent 55%)}
+.retreat-group h1{position:absolute;top:11%;margin:0;text-shadow:0 2px 14px #0004}
