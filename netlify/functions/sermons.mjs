@@ -19,9 +19,9 @@ const dates = new Map()
 // never for generating an invented calendar date. Ties keep playlist order.
 function age(v) {
   if (!v.relative && v.published) return (Date.now()-Date.parse(v.published))/1000
-  const match = v.relative?.match(/(\d+)\s*(sec|min|hour|hr|day|week|wk|month|mo|year|yr)/i)
+  const match = v.relative?.match(/(\d+)\s*(sec|min|hour|hr|day|week|wk|month|mo|year|yr|s|m|h|d|w|y)/i)
   if (!match) return Infinity
-  const seconds = {sec:1,min:60,hour:3600,hr:3600,day:86400,week:604800,wk:604800,
+  const seconds = {s:1,m:60,h:3600,d:86400,w:604800,y:31557600,sec:1,min:60,hour:3600,hr:3600,day:86400,week:604800,wk:604800,
     month:2629800,mo:2629800,year:31557600,yr:31557600}
   return Number(match[1])*seconds[match[2].toLowerCase()]
 }
