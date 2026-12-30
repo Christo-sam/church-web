@@ -3,4 +3,4 @@
   publish = "dist"
 
 [functions.admin]
-  included_files = ["admin/index.html", "admin/admin.js", "admin/login.html", "admin/login.js", "site-content.json", "events.json"]
+  included_files = ["admin/index.html", "admin/admin.js", "admin/login.html", "admin/login.js", "admin/photo-index.json", "site-content.json", "events.json"]

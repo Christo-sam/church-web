@@ -51,7 +51,10 @@ function render() {
 function controls() {
   el('list').inert = busy || !editor.hidden
   el('add').disabled = busy || !events || !editor.hidden
-  const unsaved = dirty || (site && JSON.stringify(site) !== JSON.stringify(savedSite))
+  const unsaved = dirty || !same(site,savedSite)
+  for (const mark of document.querySelectorAll('#aboutFields summary small')) {
+    mark.hidden = !mark.hasEdits()
+  }
   for (const section of document.querySelectorAll('.panel:not(#events)')) section.inert = busy || preparing || !site
   for (const button of document.querySelectorAll('nav button')) {
     button.disabled = busy || preparing || !editor.hidden || (!site && button.dataset.page !== 'events')
@@ -63,9 +66,9 @@ function controls() {
     site ? 'No unpublished changes.' : 'Loading website content…'
 }
 function changed() {
-  dirty = true
+  dirty = !same(events,JSON.parse(original))
   editor.hidden = true
-  notice('Draft saved. Publish changes to update the website.')
+  notice(dirty?'Draft saved. Publish changes to update the website.':'No event changes.')
   render()
 }
 let previewURL
@@ -117,8 +120,28 @@ fields.clearPhoto.onchange = ()=>{
   fields.photo.value = ''
   preview(fields.clearPhoto.checked ? '' : events[editing]?.image)
 }
-async function prepare(file, prefix='event') {
+let imageIndex
+async function digest(bytes){
+  const hash=await crypto.subtle.digest('SHA-256',bytes)
+  return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')
+}
+function existingImage(hash,current,saved){
+  const matches=imageIndex[hash] || []
+  for(const [path,photo] of photos){
+    if(photo.source===hash || photo.output===hash) return path
+  }
+  return matches.includes(current)?current:matches.includes(saved)?saved:matches[0]
+}
+async function prepare(file,prefix,current,saved) {
   if(file.size > 15000000) throw Error('Choose an image smaller than 15 MB.')
+  if(!imageIndex){
+    const response=await fetch('/admin/photo-index.json',{cache:'no-store'})
+    if(!response.ok) throw Error('Could not check existing images. Please try again.')
+    imageIndex=await response.json()
+  }
+  const source=await digest(await file.arrayBuffer())
+  const originalPath=existingImage(source,current,saved)
+  if(originalPath) return originalPath
   const bitmap = await createImageBitmap(file)
   const canvas = document.createElement('canvas')
   const ratio = Math.min(1,2100/bitmap.width,1500/bitmap.height)
@@ -128,8 +151,11 @@ async function prepare(file, prefix='event') {
   bitmap.close()
   const encoded = canvas.toDataURL('image/jpeg',.88).split(',')[1]
   if(!encoded) throw Error('Could not prepare the banner.')
+  const output=await digest(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)))
+  const savedPath=existingImage(output,current,saved)
+  if(savedPath) return savedPath
   const path = '/photos/'+prefix+'-'+crypto.randomUUID()+'.jpg'
-  photos.set(path,{encoded,url:URL.createObjectURL(file)})
+  photos.set(path,{source,output,encoded,url:URL.createObjectURL(file)})
   return path
 }
 editor.onsubmit = async e=>{
@@ -141,7 +167,7 @@ editor.onsubmit = async e=>{
   try {
     item.visible = fields.visible.checked
     item.image = fields.clearPhoto.checked ? '' : events[editing]?.image || ''
-    if (fields.photo.files[0]) item.image = await prepare(fields.photo.files[0])
+    if (fields.photo.files[0]) item.image = await prepare(fields.photo.files[0],'event',item.image)
     preview()
     events[editing]=item
     changed()
@@ -188,36 +214,47 @@ function input(parent,label,object,key,type='text',limit=120) {
 }
 function renderAbout(){
   const root=el('aboutFields')
+  const opened=root.querySelector('details[open]')?.id
   root.replaceChildren()
   const about=site.about
-  function section(title){
-    const card=add(root,'article')
-    add(card,'h3',title)
-    return card
+  function section(id,title,keys,photoKey){
+    const fold=add(root,'details')
+    fold.id='about-'+id
+    fold.name='about-editors'
+    fold.open=fold.id===opened
+    const summary=add(fold,'summary',title)
+    const mark=add(summary,'small','Edited')
+    mark.hasEdits=()=>keys.some(key=>!same(about[key],savedSite.about[key])) ||
+      (photoKey && !same(site.photos[photoKey],savedSite.photos[photoKey]))
+    fold.addEventListener('toggle',()=>{
+      if(fold.open && fold.getBoundingClientRect().top<0) fold.scrollIntoView()
+    })
+    return add(fold,'div')
   }
   function text(card,label,key,rows){
     const field=input(card,label,about,key,rows?'textarea':'text',rows?16000:180)
     if(rows) field.rows=rows
   }
-  const intro=section('Page heading')
+  const intro=section('heading','Page heading',['label','title'])
   text(intro,'Church label','label')
   text(intro,'Page title','title')
-  const church=section('01 · Our church')
+  const church=section('church','Who we are',['churchLabel','churchTitle','intro'])
   text(church,'Section label','churchLabel')
   text(church,'Heading','churchTitle')
   text(church,'Introduction','intro',6)
-  text(church,'Vision heading','visionsTitle')
-  text(church,'Vision statements (one per line)','visions',5)
-  text(church,'Mission heading','missionTitle')
-  text(church,'Mission text','mission',5)
-  photoEditor(church,'aboutChurch','Church photo')
-  const pastor=section('02 · Pastor')
+  const purpose=section('purpose','Visions and mission',['visionsTitle','visions','missionTitle','mission'])
+  text(purpose,'Vision heading','visionsTitle')
+  text(purpose,'Vision statements (one per line)','visions',5)
+  text(purpose,'Mission heading','missionTitle')
+  text(purpose,'Mission text','mission',5)
+  photoEditor(section('church-photo','Church photo',[],'aboutChurch'),'aboutChurch','Church photo')
+  const pastor=section('pastor','About our pastor',['pastorLabel','pastorTitle','pastorName','bio'])
   text(pastor,'Section label','pastorLabel')
   text(pastor,'Heading','pastorTitle')
   text(pastor,'Pastor’s name','pastorName')
   text(pastor,'Biography','bio',12)
-  photoEditor(pastor,'aboutPastor','Pastor photo')
-  const values=section('03 · What matters to us')
+  photoEditor(section('pastor-photo','Pastor photo',[],'aboutPastor'),'aboutPastor','Pastor photo')
+  const values=section('values','What matters to us',['valuesLabel','valuesTitle','values'])
   text(values,'Section label','valuesLabel')
   text(values,'Heading','valuesTitle')
   about.values.forEach((item,i)=>{
@@ -229,13 +266,13 @@ function renderAbout(){
     select.value=item.icon
     select.onchange=()=>{item.icon=select.value;controls()}
   })
-  const links=section('Links at the bottom')
+  const links=section('links','Links at the bottom',['links'])
   add(links,'small','Use a site path starting with / or a full https:// address.')
   about.links.forEach((item,i)=>{
     input(links,'Link '+(i+1)+' text',item,'text')
     input(links,'Link '+(i+1)+' destination',item,'url','text',1024).dataset.destination='yes'
   })
-  const meta=section('Search and sharing')
+  const meta=section('meta','Search and sharing',['browserTitle','description'])
   text(meta,'Browser title','browserTitle')
   text(meta,'Page description','description',3)
 }
@@ -243,7 +280,7 @@ function photoEditor(parent,key,title,info){
     const card=add(parent,info?'article':'div')
     card.className='photo'
     const item=site.photos[key]
-    add(card,info?'h3':'strong',title)
+    if(info) add(card,'h3',title)
     if(info) add(card,'small',info)
     const img=add(card,'img')
     img.alt=title+' preview'
@@ -272,9 +309,15 @@ function photoEditor(parent,key,title,info){
       notice('')
       controls()
       try {
-        item.src=await prepare(file,key)
-        alt.value=item.alt=''
-        notice('Photo ready. Add a description for visitors using screen readers.')
+        const saved=savedSite.photos[key]
+        const next=await prepare(file,key,item.src,saved.src)
+        if(next===item.src){
+          notice('This photo is already selected. No upload needed.')
+          return
+        }
+        item.src=next
+        alt.value=item.alt=next===saved.src?saved.alt:''
+        notice(next===saved.src?'Original photo restored.':'Photo ready. Add a description for visitors using screen readers.')
       } catch(err) {
         notice('Could not prepare this photo. '+err.message)
       } finally {
@@ -342,6 +385,8 @@ function validSite(){
     }
     if (!field.checkValidity()){
       page(field.closest('.panel').id)
+      const fold=field.closest('details')
+      if(fold) fold.open=true
       field.reportValidity()
       return false
     }
@@ -378,6 +423,7 @@ function mergeDraft(base,draft,latest,path) {
 // Upload blobs first, then publish the JSON and photos in a single commit.
 // A non-fast-forward update fails if main changes while the upload is running.
 async function publish() {
+  if(!dirty && same(site,savedSite)) return notice('No changes to publish.')
   if(!validSite())return
   const token=el('key').value.trim()
   el('key').value=''
@@ -401,8 +447,8 @@ async function publish() {
     const changes=[]
     let publishedSite
     if(dirty) changes.push(['events.json',JSON.parse(original),events])
-    if(site && JSON.stringify(site)!==JSON.stringify(savedSite)){
-      site.meeting.rows.sort((a,b)=>a.time.localeCompare(b.time))
+    if(site && !same(site,savedSite)){
+      if(!same(site.meeting.rows,savedSite.meeting.rows)) site.meeting.rows.sort((a,b)=>a.time.localeCompare(b.time))
       changes.push(['site-content.json',savedSite,site])
     }
     for(const [path,previous,value] of changes){
@@ -416,6 +462,7 @@ async function publish() {
         tree.push({path,mode:'100644',type:'blob',content:JSON.stringify(merged,null,2)+'\n'})
       }
     }
+    releaseUnusedPhotos()
     for(const [path,photo] of photos){
       if(photo.published)continue
       notice('Uploading '+path.split('/').pop()+'…')
@@ -428,7 +475,11 @@ async function publish() {
       await github('git/refs/heads/main',{sha:commit.sha,force:false},'PATCH')
     }
     if(publishedSite) site=publishedSite
-    for(const photo of photos.values()){photo.published=true;delete photo.encoded}
+    for(const [path,photo] of photos){
+      imageIndex[photo.source]=imageIndex[photo.output]=[path]
+      photo.published=true
+      delete photo.encoded
+    }
     if(events)original=JSON.stringify(events)
     dirty=false
     if(site){savedSite=structuredClone(site);renderSite()}
@@ -438,7 +489,7 @@ async function publish() {
 }
 el('publish').onclick=publish
 window.onbeforeunload=e=>{
-  if(dirty||preparing||busy||!editor.hidden||(site&&JSON.stringify(site)!==JSON.stringify(savedSite))){
+  if(dirty||preparing||busy||!editor.hidden||(site&&!same(site,savedSite))){
     e.preventDefault()
     e.returnValue=''
   }

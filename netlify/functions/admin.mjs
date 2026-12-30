@@ -71,6 +71,7 @@ export default async function handler(request){
   if(path==='/admin/login.js') return reply(read('admin/login.js'),200,'text/javascript')
   if(!expiry) return reply('Sign in required',401,'text/plain')
   if(path==='/admin/admin.js') return reply(read('admin/admin.js'),200,'text/javascript')
+  if(path==='/admin/photo-index.json') return reply(read('admin/photo-index.json'),200,'application/json')
   if(path==='/admin/site-content.json') return reply(read('site-content.json'),200,'application/json')
   if(path==='/admin/events.json') return reply(read('events.json'),200,'application/json')
   return reply('Not found',404)
