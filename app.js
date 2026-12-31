@@ -61,7 +61,7 @@ if (family) {
         garden.fetchPriority = 'high'
         garden.sizes = family.sizes
         const second = family.dataset.second || '/photos/garden.webp'
-        garden.srcset = family.srcset.replaceAll(family.getAttribute('src').replace(/^\/?/, '/'),second)
+        garden.srcset = family.dataset.alternate || family.srcset.replaceAll(family.getAttribute('src').replace(/^\/?/, '/'),second)
         garden.src = second
       }
       showPhoto()
@@ -299,7 +299,72 @@ if (reachForm) {
 const allowMotion=matchMedia('(prefers-reduced-motion: no-preference)')
 const viewer=q('#viewer')
 if(viewer){
-  const photos=Array.from(document.querySelectorAll('#photos a'))
+  const grid=q('#photos')
+  const cards=[...grid.querySelectorAll('a')]
+  const bar=q('.album-tabs')
+  const tabs=[...bar.querySelectorAll('button')]
+  let photos=cards
+  let generation=0
+  async function reveal(card,order){
+    const version=generation
+    const image=card.querySelector('img')
+    if(!image.srcset && !image.src){
+      image.srcset=image.dataset.set
+      image.src=card.href
+    }
+    try{await image.decode()}catch{
+      if(!image.naturalWidth && image.complete && image.srcset){
+        image.removeAttribute('srcset')
+        try{await image.decode()}catch{}
+      }
+    }
+    if(version!==generation || card.hidden)return
+    card.classList.remove('waiting')
+    if(allowMotion.matches && image.animate){
+      image.animate([{opacity:0},{opacity:1}],{
+        duration:480,delay:Math.min(order,4)*65,fill:'backwards',easing:'ease-out'
+      })
+    }
+  }
+  const observer='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+    let order=0
+    for(const entry of entries){
+      if(!entry.isIntersecting || entry.target.hidden)continue
+      observer.unobserve(entry.target)
+      reveal(entry.target,order++)
+    }
+  },{rootMargin:'100px 0px'}):null
+  function select(tab){
+    generation++
+    observer?.disconnect()
+    tabs.forEach(button=>{
+      button.setAttribute('aria-selected',String(button===tab))
+      button.tabIndex=button===tab?0:-1
+    })
+    grid.setAttribute('aria-labelledby',tab.id)
+    photos=cards.filter(card=>{
+      card.hidden=tab.dataset.filter!=='all' && card.dataset.category!==tab.dataset.filter
+      return !card.hidden
+    })
+    photos.forEach((card,i)=>{
+      card.classList.add('waiting')
+      if(observer) observer.observe(card)
+      else reveal(card,i)
+    })
+  }
+  tabs.forEach((tab,i)=>{
+    tab.onclick=()=>select(tab)
+    tab.onkeydown=event=>{
+      const actions={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1}
+      if(!Object.hasOwn(actions,event.key))return
+      event.preventDefault()
+      const next=tabs[(actions[event.key]+tabs.length)%tabs.length]
+      next.focus()
+      select(next)
+    }
+  })
+  bar.hidden=false
+  select(tabs[0])
   const large=viewer.querySelector('img')
   let current=0, startX
   function display(index){
@@ -308,10 +373,10 @@ if(viewer){
     large.alt=photos[current].querySelector('img').alt
     viewer.querySelector('span').textContent=(current+1)+' / '+photos.length
   }
-  photos.forEach((link,i)=>link.addEventListener('click',event=>{
+  cards.forEach(link=>link.addEventListener('click',event=>{
     if(event.ctrlKey||event.metaKey||event.shiftKey||!viewer.showModal)return
     event.preventDefault()
-    display(i)
+    display(photos.indexOf(link))
     viewer.showModal()
   }))
   viewer.querySelector('.dismiss').onclick=()=>viewer.close()
@@ -356,27 +421,6 @@ if(cover){
   syncCover()
 }
 
-// Reveal photos when they are both decoded and visible.
-if(viewer && 'IntersectionObserver' in window && allowMotion.matches){
-  const reveal=new IntersectionObserver(entries=>{
-    let delay=0
-    for(const entry of entries){
-      if(!entry.isIntersecting)continue
-      const card=entry.target
-      reveal.unobserve(card)
-      const img=card.querySelector('img')
-      card.style.setProperty('--delay',Math.min(delay++,3)*95+'ms')
-      const show=()=>card.classList.remove('waiting')
-      if(img.decode)img.decode().then(show,show)
-      else if(img.complete)show()
-      else img.addEventListener('load',show,{once:true})
-    }
-  },{rootMargin:'0px 0px 12px'})
-  document.querySelectorAll('#photos a').forEach(card=>{
-    card.classList.add('waiting')
-    reveal.observe(card)
-  })
-}
 if(viewer){
   const image=viewer.querySelector('img')
   image.addEventListener('load',()=>{

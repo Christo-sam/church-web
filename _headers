@@ -12,3 +12,6 @@
 
 /events.json
   Cache-Control: public, max-age=0, must-revalidate
+
+/responsive/*
+  Cache-Control: public, max-age=31536000, immutable

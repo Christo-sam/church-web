@@ -73,6 +73,7 @@ for (const path of [...Object.keys(pages), 'gallery/index.html', 'explore/index.
   }
   let index=0
   html=html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/,main=>main.replace(/<img\b[^>]*\ssrc="[^"]+"[^>]*>/g,tag=>{
+    if(tag.includes(" data-static ")) return tag
     const key=keys[index++]
     const {src,alt}=photo(key)
     const old=tag.match(/\ssrc="([^"]+)"/)[1]

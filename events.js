@@ -40,6 +40,7 @@
       img.alt = ''
       img.loading = step ? 'eager' : 'lazy'
       img.onerror = () => img.remove()
+      if(event.srcset){img.sizes="90vw";img.srcset=event.srcset}
       img.src = event.image
       card.append(img)
     }

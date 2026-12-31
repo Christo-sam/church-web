@@ -1,5 +1,5 @@
 [build]
-  command = "node render-content.mjs && node publish.mjs"
+  command = "node render-content.mjs && node publish.mjs && node images.mjs"
   publish = "dist"
 
 [functions.admin]

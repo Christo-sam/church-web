@@ -360,21 +360,24 @@ footer {
 .gallery-cover .label,.gallery-cover em{color:var(--gold)}
 .gallery-cover .label:after{content:'';background:currentColor;width:39px;height:2px}
 .gallery-cover h2{font-size:clamp(2.5rem,7.8vw,10rem);margin:18px 0 32px}
-#photos{--space:clamp(9px,1.4vw,28px);display:grid;gap:var(--space);grid-template-columns:1fr 1.055fr 1fr;padding:5vw}
-#photos>div{display:flex;flex-direction:column;gap:var(--space)}
-#photos a{display:block;overflow:hidden;cursor:zoom-in;border-radius:9px;background:#ede6d9}
-#photos img{width:100%;height:auto;display:block}
-@media(prefers-reduced-motion:no-preference){
- #photos img{transition:transform .85s ease}
- #photos a:is(:hover,:focus-visible) img{transform:scale(1.045)}
+.album-tabs:not([hidden]){display:flex;justify-content:center;flex-wrap:wrap;gap:8px clamp(16px,2.5vw,50px);margin:clamp(20px,3vw,54px) 5vw 0;border-bottom:1px solid #213a3026}
+.album-tabs button{font-weight:600;font-size:clamp(.91rem,1.1vw,1.12rem);color:#58625b;min-height:46px;padding:10px 2px 14px;border-bottom:3px solid transparent}
+.album-tabs button[aria-selected=true]{color:#183b30;border-bottom-color:#bc8331}
+.album-tabs button:hover{color:#855618}
+.album-tabs button:focus-visible,#photos a:focus-visible{outline:3px solid #99601a;outline-offset:3px}
+#photos{display:grid;gap:clamp(9px,1.4vw,28px);grid-template-columns:repeat(3,minmax(0,1fr));padding:clamp(20px,2.6vw,48px) 5vw 5vw;overflow-anchor:none}
+#photos a{display:block;overflow:hidden;cursor:zoom-in;border-radius:9px;background:#ede6d9;aspect-ratio:4/3}
+#photos a[hidden]{display:none}
+#photos img{width:100%;height:100%;object-fit:cover;display:block}
+#photos .waiting img{opacity:0}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ #photos img{transition:transform .65s ease}
+ #photos a:is(:hover,:focus-visible) img{transform:scale(1.035)}
 }
 @media(max-width:700px){
- #photos{grid-template-columns:1fr 1fr;padding-block:32px}
- #photos>div{display:contents}
- #photos a:is(:first-child,:last-child){grid-column:auto}
- #photos img{height:100%;object-fit:cover}
- #photos a{aspect-ratio:4/3}
- #photos>div:nth-child(2) a{aspect-ratio:3/4}
+ .album-tabs:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+ .album-tabs button{font-size:.875rem;padding:8px 0;line-height:1.25}
+ #photos{grid-template-columns:repeat(2,minmax(0,1fr))}
  .gallery-cover{height:50svh;min-height:330px}
  .gallery-cover .label:after{width:23px}
 }
@@ -410,9 +413,6 @@ body:has(dialog[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
  .explore{transition:color .28s}
  .pill:before,.explore:before{transition:transform .44s cubic-bezier(.22,.65,.25,1)}
- #photos a{transition:opacity .75s ease var(--delay,0ms),transform .85s cubic-bezier(.2,.72,.25,1) var(--delay,0ms)}
- #photos a.waiting:not(:focus-visible){opacity:0;transform:translateY(28px) scale(.975)}
- #photos a.waiting img{transform:scale(1.09)}
 }
 
 .welcome .explore{border-radius:50px;overflow:hidden;padding:0 clamp(14px,2vw,38px);height:54px}
@@ -471,7 +471,8 @@ body:has(dialog[open]){overflow:hidden}
 #new-to-indore summary{width:fit-content;padding:0 0 3px;border-top:none;border-bottom:1px solid;font:500 .94rem Arial,sans-serif;letter-spacing:.04em;color:var(--gold);text-transform:uppercase;gap:.4em}
 #new-to-indore details p{margin:1em 0 0}
 #new-to-indore details a{color:var(--gold);text-decoration:underline}
-.metro{width:100%;aspect-ratio:714/605;background:url('/photos/metro-reference.webp') 91.04% 50% / 286.835% auto no-repeat}
+.metro{width:100%;aspect-ratio:714/605;overflow:hidden;position:relative}
+.metro img{position:absolute;top:50%;left:91.04%;transform:translate(-91.04%,-50%);width:286.835%;max-width:none;height:auto}
 #upcoming-events{background:#080b0a}
 #upcoming-events h2{font-size:clamp(2rem,3.8vw,5rem)}
 #upcoming-events a,#upcoming-events img{display:block;width:100%;height:auto}
@@ -727,7 +728,6 @@ details[data-closing] summary:after{content:'+'}
 /* Touch scrolling should move photos with the page, without a second transform. */
 @media (max-width:850px), (pointer:coarse) {
   .gallery-cover img{height:100%;top:0;transform:none}
-  #photos a.waiting:not(:focus-visible),#photos a.waiting img{transform:none}
   .connect main{animation:none}
 }
 
