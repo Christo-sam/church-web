@@ -360,10 +360,10 @@ footer {
 .gallery-cover .label,.gallery-cover em{color:var(--gold)}
 .gallery-cover .label:after{content:'';background:currentColor;width:39px;height:2px}
 .gallery-cover h2{font-size:clamp(2.5rem,7.8vw,10rem);margin:18px 0 32px}
- .album-tabs:not([hidden]){display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:clamp(20px,3vw,54px) 5vw 0}
-.album-tabs button{font-weight:600;font-size:clamp(.9rem,1.1vw,1.08rem);color:#254438;min-height:46px;padding:10px 19px;border:1px solid #213a303d;border-radius:99px;background:#faf8f1}
-.album-tabs button:hover{border-color:#254438}
-.album-tabs button[aria-selected=true]{color:#fffaf0;background:#183b30;border-color:#183b30}
+.album-tabs:not([hidden]){display:flex;justify-content:center;flex-wrap:wrap;gap:8px clamp(16px,2.5vw,50px);margin:clamp(20px,3vw,54px) 5vw 0;border-bottom:1px solid #213a3026}
+.album-tabs button{position:relative;isolation:isolate;overflow:hidden;--sweep:#ffcf8240;font-weight:600;font-size:clamp(.91rem,1.1vw,1.12rem);color:#58625b;min-height:46px;padding:10px 6px 14px;border-bottom:3px solid transparent}
+.album-tabs button[aria-selected=true]{color:#183b30;border-bottom-color:#bc8331}
+.album-tabs button:hover{color:#855618}
 #empty-album{grid-column:1/-1;text-align:center;padding:32px 0}
 .album-tabs button:focus-visible,#photos a:focus-visible{outline:3px solid #99601a;outline-offset:3px}
 #photos{display:grid;gap:clamp(9px,1.4vw,28px);grid-template-columns:repeat(3,minmax(0,1fr));padding:clamp(20px,2.6vw,48px) 5vw 5vw;overflow-anchor:none}
@@ -376,9 +376,9 @@ footer {
  #photos a:is(:hover,:focus-visible) img{transform:scale(1.035)}
 }
 @media(max-width:700px){
- .album-tabs:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
- .album-tabs button{grid-column:span 2;font-size:clamp(12px,3.45vw,15px);padding:7px 2px;line-height:1.25;min-height:44px}
- .album-tabs #tab-school{grid-column:span 4}
+ .album-tabs:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+ .album-tabs button{font-size:.875rem;padding:8px 0;line-height:1.25}
+ .album-tabs button:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 6px)}
  #photos{grid-template-columns:repeat(2,minmax(0,1fr))}
  .gallery-cover{height:50svh;min-height:330px}
  .gallery-cover .label:after{width:23px}
@@ -402,9 +402,13 @@ body:has(dialog[open]){overflow:hidden}
 }
 .welcome .heroImage{box-shadow:0 18px 54px #06150d52,0 0 0 1px #fff2}
 .explore{display:inline-grid;place-items:center;position:relative;isolation:isolate;border:2px solid white;padding:16px 38px;font-weight:700;color:white}
-.pill:before,.explore:before{content:'';position:absolute;inset:-1px;background:#fff;transform:scaleY(0);transform-origin:bottom;z-index:-1}
+:is(.pill,.explore,.album-tabs button):before{content:'';position:absolute;inset:-1px;background:var(--sweep,#fff);transform:scaleY(0);transform-origin:bottom;z-index:-1}
 .explore:is(:hover,:focus-visible,:active){color:#203429}
-:is(.pill,.explore):is(:hover,:focus-visible,:active):before{transform:scaleY(1)}
+:is(.pill,.explore,.album-tabs button):is(:hover,:focus-visible,:active):before{transform:scaleY(1)}
+@media(hover:none){
+ .album-tabs button[aria-selected=true]:before{transform:scaleY(1)}
+ .album-tabs button[aria-selected=false]:hover:not(:active):before{transform:scaleY(0)}
+}
 .album-top{background:#19281f;color:white;padding:0 var(--pad)}
 .album-heading{padding:clamp(36px,5vw,95px) 0 clamp(44px,6vw,112px);text-align:center}
 .album-heading .label{justify-content:center;color:var(--gold);max-width:none}
@@ -415,8 +419,8 @@ body:has(dialog[open]){overflow:hidden}
  .album-heading .label:after{width:23px}
 }
 @media(prefers-reduced-motion:no-preference){
- .explore{transition:color .28s}
- .pill:before,.explore:before{transition:transform .44s cubic-bezier(.22,.65,.25,1)}
+ .explore,.album-tabs button{transition:color .28s}
+ :is(.pill,.explore,.album-tabs button):before{transition:transform .44s cubic-bezier(.22,.65,.25,1)}
 }
 
 .welcome .explore{border-radius:50px;overflow:hidden;padding:0 clamp(14px,2vw,38px);height:54px}
