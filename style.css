@@ -360,10 +360,11 @@ footer {
 .gallery-cover .label,.gallery-cover em{color:var(--gold)}
 .gallery-cover .label:after{content:'';background:currentColor;width:39px;height:2px}
 .gallery-cover h2{font-size:clamp(2.5rem,7.8vw,10rem);margin:18px 0 32px}
-.album-tabs:not([hidden]){display:flex;justify-content:center;flex-wrap:wrap;gap:8px clamp(16px,2.5vw,50px);margin:clamp(20px,3vw,54px) 5vw 0;border-bottom:1px solid #213a3026}
-.album-tabs button{font-weight:600;font-size:clamp(.91rem,1.1vw,1.12rem);color:#58625b;min-height:46px;padding:10px 2px 14px;border-bottom:3px solid transparent}
-.album-tabs button[aria-selected=true]{color:#183b30;border-bottom-color:#bc8331}
-.album-tabs button:hover{color:#855618}
+ .album-tabs:not([hidden]){display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:clamp(20px,3vw,54px) 5vw 0}
+.album-tabs button{font-weight:600;font-size:clamp(.9rem,1.1vw,1.08rem);color:#254438;min-height:46px;padding:10px 19px;border:1px solid #213a303d;border-radius:99px;background:#faf8f1}
+.album-tabs button:hover{border-color:#254438}
+.album-tabs button[aria-selected=true]{color:#fffaf0;background:#183b30;border-color:#183b30}
+#empty-album{grid-column:1/-1;text-align:center;padding:32px 0}
 .album-tabs button:focus-visible,#photos a:focus-visible{outline:3px solid #99601a;outline-offset:3px}
 #photos{display:grid;gap:clamp(9px,1.4vw,28px);grid-template-columns:repeat(3,minmax(0,1fr));padding:clamp(20px,2.6vw,48px) 5vw 5vw;overflow-anchor:none}
 #photos a{display:block;overflow:hidden;cursor:zoom-in;border-radius:9px;background:#ede6d9;aspect-ratio:4/3}
@@ -375,8 +376,9 @@ footer {
  #photos a:is(:hover,:focus-visible) img{transform:scale(1.035)}
 }
 @media(max-width:700px){
- .album-tabs:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
- .album-tabs button{font-size:.875rem;padding:8px 0;line-height:1.25}
+ .album-tabs:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+ .album-tabs button{grid-column:span 2;font-size:clamp(12px,3.45vw,15px);padding:7px 2px;line-height:1.25;min-height:44px}
+ .album-tabs #tab-school{grid-column:span 4}
  #photos{grid-template-columns:repeat(2,minmax(0,1fr))}
  .gallery-cover{height:50svh;min-height:330px}
  .gallery-cover .label:after{width:23px}
@@ -386,6 +388,8 @@ body:has(dialog[open]){overflow:hidden}
 #viewer::backdrop{background:#09100df5}
 #viewer img{display:block;width:100%;height:calc(100dvh - 158px);object-fit:contain;touch-action:pan-y pinch-zoom}
 #viewer>div{display:flex;align-items:center;justify-content:center;gap:16px;text-align:center;padding:12px}
+#viewer>.viewer-stage{display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;padding:0;gap:0}
+#viewer .viewer-stage img{grid-area:1/1;min-width:0}
 #viewer span{min-width:5em}
 #viewer button{width:46px;height:46px;border:1px solid #ffffff77;border-radius:50%;font:24px Arial}
 #viewer button:hover{background:#ffffff30}

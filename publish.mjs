@@ -12,7 +12,7 @@ writeFileSync('dist/events.json', JSON.stringify(events.filter(event => event.vi
 
 // Let the editor match a selected file without downloading every existing photo.
 const imageIndex = {}
-for (const dir of ['.', 'photos']) {
+for (const dir of ['.', 'photos', 'kids-teens']) {
   for (const name of readdirSync(dir)) {
     if (!/^[\w-]+\.(png|jpe?g|webp|avif)$/i.test(name)) continue
     const path = (dir === '.' ? '' : dir + '/') + name

@@ -60,17 +60,7 @@
     const photo = card.querySelector('img')
     if (photo?.decode) await photo.decode().catch(() => photo.remove())
     if (current !== event) return
-    outgoing.inert = true
-    outgoing.setAttribute('aria-hidden','true')
-    slide.append(card)
-    const timing = {duration:580, easing:'cubic-bezier(.45,0,.2,1)', fill:'both'}
-    const center = {transform:'translateX(0)'}
-    const enter = card.animate([{transform:'translateX('+step*100+'%)'},center],timing)
-    const exit = outgoing.animate([center,{transform:'translateX('+step*(-100)+'%)'}],timing)
-    await Promise.allSettled([enter.finished,exit.finished])
-    outgoing.remove()
-    enter.cancel()
-    exit.cancel()
+    await slideBetween(slide,card,step)
   }
 
   async function load() {

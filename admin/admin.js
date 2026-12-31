@@ -10,6 +10,7 @@ const stamp = value => value.replace('T',' ') + ' IST'
 function releaseUnusedPhotos() {
   for (const [path, photo] of photos) {
     if (events?.some(event => event.image === path) || Object.values(site?.photos || {}).some(slot => slot.src === path)) continue
+    if (Object.values(site?.gallery || {}).some(album=>album.photos.some(item=>item.src===path))) continue
     URL.revokeObjectURL(photo.url)
     photos.delete(path)
   }
@@ -52,7 +53,7 @@ function controls() {
   el('list').inert = busy || !editor.hidden
   el('add').disabled = busy || !events || !editor.hidden
   const unsaved = dirty || !same(site,savedSite)
-  for (const mark of document.querySelectorAll(':is(#aboutFields,#readings) summary small')) {
+  for (const mark of document.querySelectorAll(':is(#aboutFields,#readings,#galleryFields) summary small')) {
     mark.hidden = !mark.hasEdits()
   }
   for (const section of document.querySelectorAll('.panel:not(#events)')) section.inert = busy || preparing || !site
@@ -357,7 +358,72 @@ el('addRow').onclick=()=>{
   controls()
   el('times').lastElementChild.querySelector('input').focus()
 }
+function renderGallery(){
+  const fold=accordion(el('galleryFields'))
+  function refresh(){
+    releaseUnusedPhotos()
+    renderGallery()
+    controls()
+  }
+  for(const [id,album] of Object.entries(site.gallery)){
+    const changed=()=>!same(album,savedSite.gallery[id])
+    const body=fold('album-'+id,album.title+' · '+album.photos.length,changed)
+    const upload=add(add(body,'label','Add photos'),'input')
+    upload.type='file'
+    upload.accept='image/jpeg,image/png,image/webp'
+    upload.multiple=true
+    upload.onchange=async()=>{
+      preparing=true
+      controls()
+      const messages=[]
+      try{
+        for(const file of upload.files){
+          try{
+            if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Choose JPG, PNG or WebP.')
+            const src=await prepare(file,'gallery')
+            if(album.photos.some(photo=>photo.src===src)){
+              messages.push(file.name+' is already in this album.')
+              continue
+            }
+            album.photos.unshift({src,alt:'',order:-Date.now()})
+          }catch(error){messages.push(file.name+' — '+error.message)}
+        }
+      }finally{
+        preparing=false
+        refresh()
+        notice(messages.join(' '))
+      }
+    }
+    const undo=add(body,'button','Undo category changes')
+    undo.hidden=!changed()
+    undo.onclick=()=>{
+      site.gallery[id]=structuredClone(savedSite.gallery[id])
+      refresh()
+      notice('')
+    }
+    const previews=add(body,'div')
+    previews.className='previews'
+    album.photos.forEach((item,i)=>{
+      const card=add(previews,'div')
+      const img=add(card,'img')
+      img.loading='lazy'
+      img.alt=item.alt || album.title+' photo '+(i+1)
+      img.onerror=()=>{img.onerror=null;img.src=item.src}
+      img.src=photos.get(item.src)?.url || '/.netlify/images?url='+item.src+'&w=360&fm=webp&q=82'
+      const alt=input(card,'Photo description',item,'alt','text',220)
+      alt.addEventListener('input',()=>{undo.hidden=!changed()})
+      const remove=add(card,'button','Remove')
+      remove.setAttribute('aria-label','Remove '+img.alt)
+      remove.onclick=()=>{
+        album.photos.splice(i,1)
+        refresh()
+        notice('')
+      }
+    })
+  }
+}
 function renderSite(){
+  renderGallery()
   renderSlots()
   renderAbout()
   el('meetingFields').replaceChildren()
@@ -510,6 +576,7 @@ fetch('/admin/site-content.json',{cache:'no-store'}).then(async response=>{
   savedSite=structuredClone(site)
   renderSite()
   if(location.hash==='#about') page('about')
+  if(location.hash==='#gallery') page('gallery')
 }).catch(()=>{notice('Could not load page content. Refresh to try again.')})
 
 // Renew only after interaction. Timers and background requests never count as activity.

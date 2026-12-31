@@ -343,9 +343,10 @@ if(viewer){
     })
     grid.setAttribute('aria-labelledby',tab.id)
     photos=cards.filter(card=>{
-      card.hidden=tab.dataset.filter!=='all' && card.dataset.category!==tab.dataset.filter
+      card.hidden=tab.dataset.filter!=='all' && !card.dataset.category.split(' ').includes(tab.dataset.filter)
       return !card.hidden
     })
+    q('#empty-album').hidden=photos.length>0
     photos.forEach((card,i)=>{
       card.classList.add('waiting')
       if(observer) observer.observe(card)
@@ -365,31 +366,55 @@ if(viewer){
   })
   bar.hidden=false
   select(tabs[0])
-  const large=viewer.querySelector('img')
-  let current=0, startX
-  function display(index){
-    current=(index+photos.length)%photos.length
-    large.src=photos[current].href
-    large.alt=photos[current].querySelector('img').alt
+  const stage=viewer.querySelector('.viewer-stage')
+  let current=0, startX, queue=Promise.resolve(), session=0
+  function counter(){
     viewer.querySelector('span').textContent=(current+1)+' / '+photos.length
   }
+  function original(index){
+    const image=new Image()
+    image.alt=photos[index].querySelector('img').alt
+    image.src=photos[index].href
+    return image
+  }
+  function move(step){
+    if(photos.length<2)return
+    const active=session
+    queue=queue.then(async()=>{
+      if(active!==session)return
+      const index=(current+step+photos.length)%photos.length
+      const next=original(index)
+      try{await next.decode()}catch{
+        if(active===session) viewer.querySelector('span').textContent='Could not load photo'
+        return
+      }
+      if(active!==session || !viewer.open)return
+      current=index
+      counter()
+      await slideBetween(stage,next,step)
+    })
+  }
+  viewer.onclose=()=>{session++;queue=Promise.resolve();stage.replaceChildren()}
   cards.forEach(link=>link.addEventListener('click',event=>{
     if(event.ctrlKey||event.metaKey||event.shiftKey||!viewer.showModal)return
     event.preventDefault()
-    display(photos.indexOf(link))
+    current=photos.indexOf(link)
+    stage.replaceChildren(original(current))
+    viewer.querySelectorAll('.previous,.next').forEach(button=>button.disabled=photos.length<2)
+    counter()
     viewer.showModal()
   }))
   viewer.querySelector('.dismiss').onclick=()=>viewer.close()
-  viewer.querySelector('.previous').onclick=()=>display(current-1)
-  viewer.querySelector('.next').onclick=()=>display(current+1)
+  viewer.querySelector('.previous').onclick=()=>move(-1)
+  viewer.querySelector('.next').onclick=()=>move(1)
   viewer.onkeydown=e=>{
-    if(e.key==='ArrowRight')display(current+1)
-    if(e.key==='ArrowLeft')display(current-1)
+    if(e.key==='ArrowRight')move(1)
+    if(e.key==='ArrowLeft')move(-1)
   }
-  large.ontouchstart=e=>{startX=e.touches.length===1?e.touches[0].clientX:null}
-  large.ontouchend=e=>{
+  stage.ontouchstart=e=>{startX=e.touches.length===1?e.touches[0].clientX:null}
+  stage.ontouchend=e=>{
     const dx=e.changedTouches[0].clientX-startX
-    if(startX!=null&&Math.abs(dx)>50)display(current+(dx<0?1:-1))
+    if(startX!=null&&Math.abs(dx)>50)move(dx<0?1:-1)
     startX=null
   }
 }
@@ -419,15 +444,6 @@ if(cover){
   }
   photoMotion.addEventListener('change',syncCover)
   syncCover()
-}
-
-if(viewer){
-  const image=viewer.querySelector('img')
-  image.addEventListener('load',()=>{
-    if(allowMotion.matches && image.animate)image.animate(
-      [{opacity:.25,transform:'scale(.975)'},{opacity:1,transform:'scale(1)'}],
-      {duration:380,easing:'ease-out'})
-  })
 }
 
 const sundayMeeting = document.getElementById('meeting')

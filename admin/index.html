@@ -46,22 +46,25 @@ textarea{display:block;width:100%;font:16px/1.6 Arial;padding:12px;border-radius
  #times button{justify-self:end}
  header{font-size:14px;gap:6px}
 }
-:is(#aboutFields,#readings){border-top:1px solid #c6cec3}
-:is(#aboutFields,#readings) details{border-bottom:1px solid #c6cec3;scroll-margin-top:12px}
-:is(#aboutFields,#readings) summary{display:flex;gap:12px;align-items:center;padding:14px 8px;list-style:none;font-weight:bold}
-:is(#aboutFields,#readings) summary::-webkit-details-marker{display:none}
-:is(#aboutFields,#readings) summary::after{content:"+";margin-left:auto;font:24px/1 Arial}
-:is(#aboutFields,#readings) details[open] summary::after{content:"−"}
-:is(#aboutFields,#readings) summary small{font:600 12px Arial;background:#ffdfab;color:#523805;padding:4px 8px;border-radius:20px}
-:is(#aboutFields,#readings) details[open]{background:white}
-:is(#aboutFields,#readings) details[open] summary{padding-inline:16px;background:#e5ecdf}
-:is(#aboutFields,#readings) details>div{padding:0 16px 8px}
-:is(#aboutFields,#readings) details:focus-within{border-color:#617869}
+:is(#aboutFields,#readings,#galleryFields){border-top:1px solid #c6cec3}
+:is(#aboutFields,#readings,#galleryFields) details{border-bottom:1px solid #c6cec3;scroll-margin-top:12px}
+:is(#aboutFields,#readings,#galleryFields) summary{display:flex;gap:12px;align-items:center;padding:14px 8px;list-style:none;font-weight:bold}
+:is(#aboutFields,#readings,#galleryFields) summary::-webkit-details-marker{display:none}
+:is(#aboutFields,#readings,#galleryFields) summary::after{content:"+";margin-left:auto;font:24px/1 Arial}
+:is(#aboutFields,#readings,#galleryFields) details[open] summary::after{content:"−"}
+:is(#aboutFields,#readings,#galleryFields) summary small{font:600 12px Arial;background:#ffdfab;color:#523805;padding:4px 8px;border-radius:20px}
+:is(#aboutFields,#readings,#galleryFields) details[open]{background:white}
+:is(#aboutFields,#readings,#galleryFields) details[open] summary{padding-inline:16px;background:#e5ecdf}
+:is(#aboutFields,#readings,#galleryFields) details>div{padding:0 16px 8px}
+:is(#aboutFields,#readings,#galleryFields) details:focus-within{border-color:#617869}
 #about img{margin:12px 0}
 #about input[type=file]{font-size:14px;padding:8px}
 #about textarea{min-height:6rem}
 #about .photo{border-top:1px solid #dadcd3;padding-top:1rem;margin-top:1.4rem}
-@media(max-width:640px){nav button:last-child{grid-column:1/-1}}
+#galleryFields .previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,218px),1fr));gap:16px;margin:16px 0}
+.previews>div{min-width:0;border:1px solid #dadcd3;padding:12px;border-radius:12px}
+.previews img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#faf7ef}
+.previews label{margin:10px 0;font-size:14px}
 header{align-items:center;flex-wrap:wrap}header form{border:0;padding:0;margin:0;background:none}header button{padding:8px 14px}
 #idleWarning{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(94%,650px);padding:14px 18px;background:#173329;color:white;z-index:5;border-radius:14px;box-shadow:0 5px 24px #0003}
 #idleWarning button{padding:9px 15px;margin:6px}
@@ -78,6 +81,7 @@ header{align-items:center;flex-wrap:wrap}header form{border:0;padding:0;margin:0
 <button data-page="sunday" aria-pressed="false">Sunday meeting</button>
 <button data-page="sermons" aria-pressed="false">Sermons</button>
 <button data-page="about" aria-pressed="false">About Us</button>
+<button data-page="gallery" aria-pressed="false">Gallery</button>
 </nav>
 <p id="status" role="status">Loading website content…</p>
 <section id="events" class="panel">
@@ -127,6 +131,11 @@ header{align-items:center;flex-wrap:wrap}header form{border:0;padding:0;margin:0
 <p>Open a section to edit it. Leave a blank line between paragraphs. The photos here only affect About Us. Choose a JPG, PNG or WebP up to 15 MB.</p>
 <div id="aboutFields"></div>
 </section>
+<section id="gallery" class="panel" hidden>
+<div class="row"><h2>Gallery</h2><a href="/gallery/" target="_blank" rel="noopener">View gallery ↗</a></div>
+<p>Select one or more JPG, PNG or WebP photos up to 15 MB each. The “All photos” tab updates automatically. Removing a photo only removes it from that category. The original file stays in GitHub.</p>
+<div id="galleryFields"></div>
+</section>
 <section class="publish">
 <h2>Publish changes</h2>
 <p>Only edits and new photos are published. Drafts stay in this tab until you publish or leave. Publishing updates the public website through GitHub.</p>
@@ -138,5 +147,5 @@ header{align-items:center;flex-wrap:wrap}header form{border:0;padding:0;margin:0
 </main>
 <div id="idleWarning" role="alert" hidden>One minute until sign-out. Unpublished edits will be lost. <button type="button">Stay signed in</button></div>
 <script src="/schedule.js?v=weekly1"></script>
-<script src="/admin/admin.js?v=idle1"></script>
+<script src="/admin/admin.js?v=albums1"></script>
 </body></html>

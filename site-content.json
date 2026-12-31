@@ -130,5 +130,127 @@
         "url": "/reach-out/"
       }
     ]
+  },
+  "gallery": {
+    "school": {
+      "title": "Sunday School & Youngsters",
+      "photos": [
+        {
+          "src": "/photos/kids-37251540-8fd9-4da3-9e46-79ec56a8c354.jpg",
+          "alt": "Youngsters in matching shirts after a gathering",
+          "order": 1
+        },
+        {
+          "src": "/photos/children.jpeg",
+          "alt": "Learning together at Sunday school",
+          "order": 5
+        },
+        {
+          "src": "/photos/garden.webp",
+          "alt": "Young people together in the garden",
+          "order": 7
+        },
+        {
+          "src": "/kids-teens/kids.avif",
+          "alt": "Three children smiling together in the mountains",
+          "order": 16
+        }
+      ]
+    },
+    "fellowship": {
+      "title": "Fellowship",
+      "photos": [
+        {
+          "src": "/photos/family.webp",
+          "alt": "Our church family",
+          "order": 0
+        },
+        {
+          "src": "/photos/friends.webp",
+          "alt": "Friends gathered outside church",
+          "order": 4
+        },
+        {
+          "src": "/photos/fellowship.webp",
+          "alt": "A group selfie after church",
+          "order": 8
+        },
+        {
+          "src": "/photos/gathering.png",
+          "alt": "Church members gathered in a circle",
+          "order": 10
+        },
+        {
+          "src": "/photos/PastorFam.JPG",
+          "alt": "Family portrait of the pastor and his family",
+          "order": 12
+        },
+        {
+          "src": "/photos/PastorPic.png",
+          "alt": "Pastor and family outdoors",
+          "order": 13
+        },
+        {
+          "src": "/photos/teaching.jpeg",
+          "alt": "Listening to the Sunday message",
+          "order": 14
+        },
+        {
+          "src": "/community.webp",
+          "alt": "A conversation over tea",
+          "order": 17
+        },
+        {
+          "src": "/gathering.webp",
+          "alt": "Sharing a meal at home",
+          "order": 18
+        }
+      ]
+    },
+    "retreat": {
+      "title": "Church Retreat",
+      "photos": [
+        {
+          "src": "/photos/retreat-4416913e-692c-4c00-9b5d-79ca9c354ef6.jpg",
+          "alt": "The church family at the Mandav retreat",
+          "order": 3
+        },
+        {
+          "src": "/photos/retreat-dd5d4c69-357c-4b35-a904-9520a3735dd2.jpg",
+          "alt": "A second group portrait in Mandav",
+          "order": 9
+        }
+      ]
+    },
+    "choir": {
+      "title": "Choir",
+      "photos": [
+        {
+          "src": "/photos/worship.jpeg",
+          "alt": "Leading worship with guitar and drums",
+          "order": 2
+        },
+        {
+          "src": "/photos/singing.jpeg",
+          "alt": "The choir singing together",
+          "order": 6
+        },
+        {
+          "src": "/photos/sunday.webp",
+          "alt": "Musicians and singers leading Sunday worship",
+          "order": 11
+        },
+        {
+          "src": "/photos/prayer.webp",
+          "alt": "A moment of prayer during worship",
+          "order": 15
+        },
+        {
+          "src": "/worship.webp",
+          "alt": "Worship around a lit cross",
+          "order": 19
+        }
+      ]
+    }
   }
 }

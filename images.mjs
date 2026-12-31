@@ -2,14 +2,18 @@
 import sharp from 'sharp'
 import { createHash } from 'node:crypto'
 import { mkdirSync,readFileSync,writeFileSync,existsSync } from 'node:fs'
-import { categories,pictures } from './gallery/photos.mjs'
+import { albums } from './gallery/photos.mjs'
 
 const read = file => readFileSync('dist/'+file,'utf8')
 const write = (file,value) => writeFileSync('dist/'+file,value)
 const pages=['index.html',...['about-us','home-groups','kids-teens','church-retreat','reach-out','explore','gallery'].map(name=>name+'/index.html')]
 const events=JSON.parse(read('events.json'))
-const second=JSON.parse(readFileSync('site-content.json','utf8')).photos.home2.src
-const sources=new Set(pictures.map(([,path])=>'/'+path))
+const site=JSON.parse(readFileSync('site-content.json','utf8'))
+const second=site.photos.home2.src
+const {categories,pictures}=albums(site.gallery)
+const escape=text=>text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const sources=new Set(pictures.map(({path})=>'/'+path))
+sources.add('/explore/places.webp')
 sources.add(second)
 for(const event of events) if(event.image && existsSync('dist'+event.image)) sources.add(event.image)
 const tagPattern=/<img\b[^>]*?\ssrc="\/?([\w./-]+\.(?:webp|png|avif|jpe?g))"[^>]*>/gi
@@ -42,13 +46,15 @@ await Promise.all([1,2,3].map(async()=>{while(queue.length) await optimise(queue
 
 function gallery(){
   const tabs=Object.entries({all:'All photos',...categories}).map(([id,label])=>
-    `<button type="button" role="tab" id="tab-${id}" data-filter="${id}" aria-controls="photos" aria-selected="${id==='all'}" tabindex="${id==='all'?0:-1}">${label}</button>`).join('\n')
-  const links=pictures.map(([category,path,alt])=>{
+    `<button type="button" role="tab" id="tab-${id}" data-filter="${id}" aria-controls="photos" aria-selected="${id==='all'}" tabindex="${id==='all'?0:-1}">${escape(label)}</button>`).join('\n')
+  const links=pictures.map(({groups,path,alt:description})=>{
+    const alt=escape(description)
+    const category=groups.join(' ')
     const {width,height,srcset}=variants.get('/'+path)
     return `<a href="/${path}" data-category="${category}" aria-label="Enlarge photo — ${alt}"><img alt="${alt}" width="${width}" height="${height}" loading="lazy" decoding="async" sizes="(max-width:700px) 44vw, 29vw" data-set="${srcset}"><noscript><img alt="${alt}" src="/${path}" loading="lazy"></noscript></a>`
   }).join('\n')
   return `<div class="album-tabs" role="tablist" aria-label="Photo categories" hidden>${tabs}</div>
-    <div id="photos" role="tabpanel" aria-labelledby="tab-all">${links}</div>`
+    <div id="photos" role="tabpanel" aria-labelledby="tab-all">${links}<p id="empty-album" hidden>No photos in this album yet.</p></div>`
 }
 for(const page of pages){
   let html=read(page).replace(tagPattern,(tag,path)=>{
