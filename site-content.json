@@ -144,16 +144,6 @@
           "src": "/photos/children.jpeg",
           "alt": "Learning together at Sunday school",
           "order": 5
-        },
-        {
-          "src": "/photos/garden.webp",
-          "alt": "Young people together in the garden",
-          "order": 7
-        },
-        {
-          "src": "/kids-teens/kids.avif",
-          "alt": "Three children smiling together in the mountains",
-          "order": 16
         }
       ]
     },
@@ -181,29 +171,9 @@
           "order": 10
         },
         {
-          "src": "/photos/PastorFam.JPG",
-          "alt": "Family portrait of the pastor and his family",
-          "order": 12
-        },
-        {
-          "src": "/photos/PastorPic.png",
-          "alt": "Pastor and family outdoors",
-          "order": 13
-        },
-        {
           "src": "/photos/teaching.jpeg",
           "alt": "Listening to the Sunday message",
           "order": 14
-        },
-        {
-          "src": "/community.webp",
-          "alt": "A conversation over tea",
-          "order": 17
-        },
-        {
-          "src": "/gathering.webp",
-          "alt": "Sharing a meal at home",
-          "order": 18
         }
       ]
     },
@@ -211,20 +181,40 @@
       "title": "Church Retreat",
       "photos": [
         {
-          "src": "/photos/retreat-4416913e-692c-4c00-9b5d-79ca9c354ef6.jpg",
-          "alt": "The church family at the Mandav retreat",
-          "order": 3
+          "src": "/photos/gallery-b74d6f6f-a58e-492d-a148-6f4e8950f93f.jpg",
+          "alt": "Simcha - Church Group Pic",
+          "order": -1798699903551
         },
         {
-          "src": "/photos/retreat-dd5d4c69-357c-4b35-a904-9520a3735dd2.jpg",
-          "alt": "A second group portrait in Mandav",
-          "order": 9
+          "src": "/photos/gallery-69b22fa0-ccb6-40c7-8ca6-5e6e11efa148.jpg",
+          "alt": "Go Karting",
+          "order": -1798699759215
+        },
+        {
+          "src": "/photos/gallery-7a0ca59d-9c3d-4631-b2ca-0578f57e852d.jpg",
+          "alt": "Resort - Retreat",
+          "order": -1798699759070
+        },
+        {
+          "src": "/photos/gallery-65bd4804-9224-4cc6-9c64-0615d8509ef6.jpg",
+          "alt": "Group Pic",
+          "order": -1798699759032
+        },
+        {
+          "src": "/photos/retreat-4416913e-692c-4c00-9b5d-79ca9c354ef6.jpg",
+          "alt": "Mandav trip retreat",
+          "order": 3
         }
       ]
     },
     "choir": {
       "title": "Choir",
       "photos": [
+        {
+          "src": "/photos/gallery-b9a11743-8d19-4fe1-8364-499787d32bea.jpg",
+          "alt": "Bass Guitarist",
+          "order": -1798699773923
+        },
         {
           "src": "/photos/worship.jpeg",
           "alt": "Leading worship with guitar and drums",
@@ -239,16 +229,6 @@
           "src": "/photos/sunday.webp",
           "alt": "Musicians and singers leading Sunday worship",
           "order": 11
-        },
-        {
-          "src": "/photos/prayer.webp",
-          "alt": "A moment of prayer during worship",
-          "order": 15
-        },
-        {
-          "src": "/worship.webp",
-          "alt": "Worship around a lit cross",
-          "order": 19
         }
       ]
     }
