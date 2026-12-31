@@ -13,7 +13,7 @@
 .chapters section>div{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw}
 .chapters h3{margin:0;font-size:1.15rem}
 .chapters p{font-size:clamp(.96rem,1.14vw,1.25rem);line-height:1.5;margin:.8em 0 0}
-.chapters img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;align-self:center}
+.chapters img{display:block;width:100%;height:auto;min-width:0;min-height:0;aspect-ratio:4/3;object-fit:cover;border-radius:14px;align-self:center}
 .identity h2{margin-bottom:clamp(14px,1.4vw,22px)}
 .identity p:first-child{margin-top:0}
 .identity h3{margin-top:clamp(22px,2vw,32px)}
