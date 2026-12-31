@@ -1,4 +1,5 @@
 // Prebuild image variants once per deployment, outside the visitor request path.
+import { finishBuild } from './optimize.mjs'
 import sharp from 'sharp'
 import { createHash } from 'node:crypto'
 import { mkdirSync,readFileSync,writeFileSync,existsSync } from 'node:fs'
@@ -18,7 +19,7 @@ sources.add(second)
 for(const event of events) if(event.image && existsSync('dist'+event.image)) sources.add(event.image)
 const tagPattern=/<img\b[^>]*?\ssrc="\/?([\w./-]+\.(?:webp|png|avif|jpe?g))"[^>]*>/gi
 for(const page of pages){
-  for(const [,path] of read(page).matchAll(tagPattern)) if(!path.startsWith('assets/') && path!=='photos/metro-reference.webp') sources.add('/'+path)
+  for(const [,path] of read(page).matchAll(tagPattern)) if(!path.startsWith('assets/')) sources.add('/'+path)
 }
 mkdirSync('dist/responsive',{recursive:true})
 const variants=new Map()
@@ -57,15 +58,21 @@ function gallery(){
     <div id="photos" role="tabpanel" aria-labelledby="tab-all">${links}<p id="empty-album" hidden>No photos in this album yet.</p></div>`
 }
 for(const page of pages){
+  let first=true
   let html=read(page).replace(tagPattern,(tag,path)=>{
     const photo=variants.get('/'+path)
     if(!photo) return tag
     const sizes=tag.match(/ sizes="([^"]+)"/)?.[1] ||
-      (tag.includes('place-photo')?'(max-width:760px) 90vw, 45vw':'100vw')
+      (tag.includes('data-static')?'(max-width:760px) 230vw, 106vw':
+       tag.includes('place-photo')?'(max-width:760px) 90vw, 45vw':'100vw')
     let attrs=' sizes="'+sizes+'" srcset="'+photo.srcset+'"'
+    attrs+=' width="'+photo.width+'" height="'+photo.height+'"'
+    if(first && !tag.includes('loading="lazy"') && !tag.includes('fetchpriority=')) attrs+=' fetchpriority="high"'
+    if(!first && !tag.includes('loading=') && !tag.includes('fetchpriority=')) attrs+=' loading="lazy"'
+    first=false
     if(tag.includes('data-second=')) attrs+=' data-alternate="'+variants.get(second).srcset+'"'
     if(!tag.includes('decoding=')) attrs+=' decoding="async"'
-    return tag.replace(/\s+(?:sizes|srcset)="[^"]*"/g,'').replace('<img','<img'+attrs)
+    return tag.replace(/\s+(?:sizes|srcset|width|height)="[^"]*"/g,'').replace('<img','<img'+attrs)
   })
   if(page==='gallery/index.html') html=html.replace('<!-- album -->',gallery)
   write(page,html)
@@ -79,3 +86,5 @@ function background(src,width){
 for(const file of ['style.css','explore/guide.css']){
   write(file,read(file).replace(/\/\.netlify\/images\?url=([^&]+)&w=(\d+)&fm=webp&q=\d+/g,(_,src,w)=>background(src,Number(w))))
 }
+
+finishBuild(pages,variants)

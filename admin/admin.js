@@ -187,6 +187,8 @@ const slotInfo = {
   retreat:['Church Retreat','Wide photo behind the retreat title.']
 }
 function page(id) {
+  document.querySelector('.publish').hidden=id==='performance'
+  if(id!=='performance')el('runKey').value=''
   for (const section of document.querySelectorAll('.panel')) section.hidden = section.id !== id
   for (const button of document.querySelectorAll('nav button')) button.setAttribute('aria-pressed',button.dataset.page===id)
   notice('')
@@ -575,6 +577,7 @@ fetch('/admin/site-content.json',{cache:'no-store'}).then(async response=>{
   site=await response.json()
   savedSite=structuredClone(site)
   renderSite()
+  if(location.hash==='#performance') page('performance')
   if(location.hash==='#about') page('about')
   if(location.hash==='#gallery') page('gallery')
 }).catch(()=>{notice('Could not load page content. Refresh to try again.')})
@@ -659,3 +662,117 @@ document.addEventListener('visibilitychange',()=>{
   else checkIdle()
 })
 checkIdle()
+
+// Public checks are read-only. A rebuild commits only a run ID, never local drafts.
+const paths=['/','/about-us/','/home-groups/','/kids-teens/','/church-retreat/','/gallery/','/explore/','/reach-out/']
+async function inspectPublicSite(){
+  const issues=new Set(), pages=new Map(), assets=new Set(), titles=new Set()
+  const read=async path=>{
+    const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(15000)})
+    if(!r.ok) throw Error(path+' returned '+r.status)
+    return r.text()
+  }
+  const sitemap=await read('/sitemap.xml').catch(()=>'')
+  let count=0
+  await Promise.all(paths.map(async path=>{
+    try{
+      const doc=new DOMParser().parseFromString(await read(path),'text/html')
+      pages.set(path,doc)
+      const title=doc.title.trim()
+      if(!title||titles.has(title))issues.add(path+' needs a unique title.')
+      titles.add(title)
+      if(!doc.querySelector('meta[name="description"]')?.content.trim())issues.add(path+' needs a search description.')
+      const url=doc.querySelector('link[rel=canonical]')?.href
+      if(!url||new URL(url).pathname!==path||!sitemap.includes('<loc>'+url+'</loc>'))issues.add(path+' has a canonical URL or sitemap mismatch.')
+      if(doc.querySelectorAll('h1').length!==1)issues.add(path+' should have one main heading.')
+      for(const img of doc.querySelectorAll('main img[src],main img[data-set]')){
+        if(img.closest('noscript'))continue
+        count++
+        const preview=(img.srcset||img.dataset.set||'').split(' ')[0]
+        if(preview.startsWith('/responsive/'))assets.add(preview)
+        if(!img.hasAttribute('width')||!img.hasAttribute('height'))issues.add(path+' has a photo without reserved dimensions.')
+        if(!img.hasAttribute('alt'))issues.add(path+' has a photo without an alt attribute.')
+        if(!img.srcset&&!img.dataset.set)issues.add(path+' has a photo without responsive sizes.')
+      }
+      for(const item of doc.querySelectorAll('img[src],script[src],link[rel=stylesheet],a[data-category]')){
+        const raw=item.getAttribute('src')||item.getAttribute('href')
+        if(!raw)continue
+        const u=new URL(raw,location.origin+path)
+        if(u.origin===location.origin && /\.(webp|avif|png|jpe?g|css|js)$/i.test(u.pathname))assets.add(u.pathname)
+      }
+    }catch{issues.add(path+' could not be checked.')}
+  }))
+  for(const [path,doc] of pages){
+    for(const a of doc.querySelectorAll('a[href]')){
+      let u,fragment
+      try{
+        u=new URL(a.getAttribute('href'),location.origin+path)
+        fragment=decodeURIComponent(u.hash.slice(1))
+      }catch{issues.add(path+' contains an invalid link.');continue}
+      if(u.origin!==location.origin||/\.[a-z0-9]+$/i.test(u.pathname))continue
+      const dest=pages.get(u.pathname)
+      if(!dest||u.hash&&!dest.getElementById(fragment))issues.add(path+' links to a missing page or section at '+u.pathname+u.hash)
+    }
+  }
+  const queue=[...assets]
+  await Promise.all(Array.from({length:4},async()=>{
+    while(queue.length){
+      const path=queue.pop()
+      try{
+        const r=await fetch(path,{method:'HEAD',cache:'no-cache',signal:AbortSignal.timeout(10000)})
+        if(!r.ok||r.headers.get('content-type')?.includes('text/html'))issues.add(path+' is unavailable.')
+      }catch{issues.add('Could not verify '+path)}
+    }
+  }))
+  add(el('checks'),'p',pages.size+' of '+paths.length+' pages checked · '+count+' photo placements · '+assets.size+' files tested')
+  add(el('checks'),'strong',issues.size?issues.size+(issues.size===1?' item to review':' items to review'):'No issues found in these checks.')
+  const list=add(el('checks'),'ul')
+  for(const message of issues)add(list,'li',message)
+}
+
+el('runOptimization').onclick=async()=>{
+  const runButton=el('runOptimization'), progress=el('runStatus')
+  const token=el('runKey').value.trim()
+  el('runKey').value=''
+  el('checks').replaceChildren()
+  runButton.disabled=true
+  runButton.textContent='Running…'
+  let requested=false
+  try{
+    const report=async()=>{
+      const r=await fetch('/optimization.json',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+      if(!r.ok)throw Error('Build report unavailable.')
+      return r.json()
+    }
+    if(token){
+      progress.textContent='Requesting a new build on GitHub…'
+      const run=crypto.randomUUID()
+      const marker=endpoint+'contents/.optimization.json'
+      async function github(method,body){
+        const r=await fetch(marker,{method,body,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000),
+          headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'}})
+        if(method==='GET'&&r.status===404)return {}
+        if(!r.ok)throw Error('GitHub returned '+r.status+'. Check your publishing token and try again.')
+        return r.json()
+      }
+      const {sha}=await github('GET')
+      await github('PUT',JSON.stringify({sha,branch:'main',message:'Regenerate public images and search metadata',content:btoa(JSON.stringify({run})+'\n')}))
+      requested=true
+      progress.textContent='Waiting for Netlify to publish the optimized site…'
+      const deadline=Date.now()+150000
+      while(!locked){
+        await new Promise(resolve=>setTimeout(resolve,5000))
+        if((await report().catch(()=>null))?.run===run)break
+        if(Date.now()>deadline)throw Error('Build requested but deployment is unconfirmed. Check Netlify, then run without a token.')
+      }
+      if(locked)return
+    }
+    progress.textContent='Checking photos, search metadata, links and site files…'
+    const data=await report().catch(()=>null)
+    if(data)add(el('checks'),'p','Last build · '+new Date(data.built).toLocaleString()+' · '+data.photos+' photos processed into '+data.versions+' image sizes across the site.')
+    else add(el('checks'),'p','The latest build report is unavailable.')
+    await inspectPublicSite()
+    progress.textContent=requested?'New build published and checked.':'Live checks finished. No rebuild requested.'
+  }catch(error){progress.textContent=error.message}
+  finally{runButton.disabled=false;runButton.textContent='Run'}
+}
