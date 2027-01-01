@@ -43,6 +43,10 @@
     "aboutPastor": {
       "src": "/photos/PastorPic.png",
       "alt": "Pastor and his Family"
+    },
+    "aboutFounder": {
+      "src": "/photos/PastorPic.png",
+      "alt": "Founder and his Family"
     }
   },
   "meeting": {
@@ -90,18 +94,26 @@
     "title": "About us",
     "browserTitle": "About Us | El-Shaddai Church",
     "description": "Get to know El-Shaddai Church in Indore through Sunday worship, Cottage Meetings, Sunday school and our annual retreat.",
-    "churchLabel": "01 / Our church",
+    
+    "churchHistoryLabel":"01/Church History",
+    "churchHistoryTitle":"Church History",
+    "founderName": "Pr. George",
+    "founderBio": "Pastor George founded the Church..\nDetails to. be added",
+
+    "churchLabel": "02 / Our church",
     "churchTitle": "Who we are",
     "intro": "We’re far from perfect, but we’re trying to live out the gospel with open hearts, real love, and a deep desire to grow as one gospel centered family..\n\nToday, we still meet on Sundays to worship, and in homes across the city during the week.",
     "visionsTitle": "Our Visions:",
     "visions": "To set the captives free\nTo reveal believers’ true identity as sons and daughters of God the Father\nTo reign in life and equip others to do the same in every area",
     "missionTitle": "Our Mission:",
     "mission": "We are all about building a family of wholehearted Jesus lovers who experience and carry God’s love and presence every single day—because true Christianity is a living union between God and humanity.",
-    "pastorLabel": "02 / Spiritual Leader",
+    
+    "pastorLabel": "03 / Spiritual Leader",
     "pastorTitle": "About our Pastor",
     "pastorName": "Pr. Michael Mathew",
     "bio": "Pastor Michael Mathew has been serving as the Senior Pastor of the El-Shaddai Church of God Foundations, Indore for past 8-10 years with his family.\n\nAll through these years, God has strengthened us and helped us to grow in His Spirit.\n\nToday, led by Pastor and his family, we are dedicated to raising up a faithful generation for the end-time revival—growing stronger together as one family under Christ.\n\nOur heart is to win the lost and transform them into the likeness of Christ through discipleship. We live to preach the good news with undeniable demonstration of the love of God through signs and wonders by the power of the Holy Spirit.",
-    "valuesLabel": "03 / Our Vision",
+    
+    "valuesLabel": "04 / Goal",
     "valuesTitle": "What Matters to Us",
     "values": [
       {
