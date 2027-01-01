@@ -366,8 +366,24 @@ footer {
 .album-tabs button:hover{color:#855618}
 .album-controls{text-align:center;padding:0 5vw clamp(36px,5vw,84px)}
 #album-status{font-size:.95rem;color:#526257;margin:0 0 18px}
-#album-more[hidden]{display:none}
-#album-more:disabled{opacity:.65;cursor:progress}
+#album-status:empty{display:none}
+.album-controls:has(#album-status:empty):has(#album-more[hidden]){padding-bottom:0}
+#album-more{background:var(--gold);color:#20180e;border-radius:50px;font-weight:600;padding:0 30px;height:50px;transition:background-color .2s}
+#album-more:focus-visible{outline:3px solid #99601a;outline-offset:4px}
+@media (hover:hover){#album-more:enabled:hover{background:#f3bb61}}
+#album-more:disabled{display:none}
+#photos .loading{position:relative}
+#photos[aria-busy] + .album-controls #album-status{font-size:0;margin:0;display:grid;place-items:center;height:50px}
+#photos[aria-busy] + .album-controls #album-status::before,#photos .loading::after{
+ content:"";width:24px;height:24px;border:3px solid #183b3030;border-top-color:#183b30;
+ border-radius:50%;animation:album-spin .75s linear infinite
+}
+#photos .loading::after{position:absolute;inset:0;margin:auto;animation-delay:.15s;animation-fill-mode:backwards}
+@keyframes album-spin{from{opacity:0;transform:rotate(0deg)}10%{opacity:1}to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+ #photos[aria-busy] + .album-controls #album-status{font-size:.95rem}
+ #photos[aria-busy] + .album-controls #album-status::before,#photos .loading::after{display:none}
+}
 #photos a:focus-visible{scroll-margin-top:calc(var(--bar) + 16px)}
 .album-tabs button:focus-visible,#photos a:focus-visible{outline:3px solid #99601a;outline-offset:3px}
 #photos{display:grid;gap:clamp(9px,1.4vw,28px);grid-template-columns:repeat(3,minmax(0,1fr));padding:clamp(20px,2.6vw,48px) 5vw 5vw;overflow-anchor:none}

@@ -26,6 +26,7 @@ function batch(state,page){
 }
 async function reveal(card,order){
   const image=card.querySelector('img')
+  card.classList.add('loading')
   image.srcset=image.dataset.set
   image.src=image.dataset.set.split(' ')[0]
   try{await image.decode()}catch{
@@ -36,7 +37,7 @@ async function reveal(card,order){
     }
   }
   if(!card.isConnected)return
-  card.classList.remove('waiting')
+  card.classList.remove('waiting','loading')
   if(motion.matches && image.animate)image.animate([{opacity:0},{opacity:1}],{
     duration:480,delay:Math.min(order,4)*65,fill:'backwards',easing:'ease-out'
   })
@@ -83,8 +84,8 @@ async function appendBatch(first=false){
     })
     if(!first)cards[0]?.focus({preventScroll:true})
     more.hidden=shown>=state.count
-    more.textContent='Load more photos'
-    status.textContent=state.count ? shown+' of '+state.count+' photos' : 'No photos in this album yet.'
+    more.textContent='Load More'
+    status.textContent=''
   }catch{
     if(state!==album)return
     status.textContent='Could not load photos. Please try again.'

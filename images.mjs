@@ -103,7 +103,7 @@ function gallery(){
     <script type="application/json" id="album-index">${JSON.stringify({limit,sizes,index})}</script>
     <div id="photos" role="tabpanel" aria-labelledby="tab-all">${pictures.slice(0,limit).map(item=>link(item)).join('\n')}</div>
     <div class="album-controls"><p role="status" id="album-status"></p>
-    <button class="pill" id="album-more" hidden type="button" aria-controls="photos">Load more photos</button>
+    <button id="album-more" hidden type="button" aria-controls="photos">Load More</button>
     <noscript><a href="/gallery/static.html">See all photos</a></noscript></div>`
 }
 for(const page of pages){
