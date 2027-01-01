@@ -6,7 +6,7 @@ const sections={
   'home-groups':'Home Groups','reach-out':'Reach Out',
   'kids-teens':'Kids and Teens','church-retreat':'Church Retreat'
 }
-export function finishBuild(pages,variants){
+export function finishBuild(pages,variants,pictures){
   const urls=[]
   for(const page of pages){
     const file='dist/'+page
@@ -46,6 +46,11 @@ export function finishBuild(pages,variants){
     urls.map(url=>'  <url><loc>'+url+'</loc></url>').join('\n')+'\n</urlset>\n')
   const run=existsSync('.optimization.json')?JSON.parse(readFileSync('.optimization.json','utf8')).run:null
   const outputs=new Set([...variants.values()].flatMap(v=>v.sizes.map(s=>s.url)))
+  const originals=new Set(variants.keys())
+  for(const {path,set} of pictures){
+    originals.add('/'+path)
+    for(const item of set.split(', ')) outputs.add(item.split(' ')[0])
+  }
   writeFileSync('dist/optimization.json',JSON.stringify({run,built:new Date().toISOString(),
-    pages:pages.length,photos:variants.size,versions:outputs.size}))
+    pages:pages.length,photos:originals.size,versions:outputs.size}))
 }

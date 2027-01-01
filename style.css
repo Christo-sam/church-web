@@ -364,7 +364,11 @@ footer {
 .album-tabs button{position:relative;isolation:isolate;overflow:hidden;--sweep:#ffcf8240;font-weight:600;font-size:clamp(.91rem,1.1vw,1.12rem);color:#58625b;min-height:46px;padding:10px 6px 14px;border-bottom:3px solid transparent}
 .album-tabs button[aria-selected=true]{color:#183b30;border-bottom-color:#bc8331}
 .album-tabs button:hover{color:#855618}
-#empty-album{grid-column:1/-1;text-align:center;padding:32px 0}
+.album-controls{text-align:center;padding:0 5vw clamp(36px,5vw,84px)}
+#album-status{font-size:.95rem;color:#526257;margin:0 0 18px}
+#album-more[hidden]{display:none}
+#album-more:disabled{opacity:.65;cursor:progress}
+#photos a:focus-visible{scroll-margin-top:calc(var(--bar) + 16px)}
 .album-tabs button:focus-visible,#photos a:focus-visible{outline:3px solid #99601a;outline-offset:3px}
 #photos{display:grid;gap:clamp(9px,1.4vw,28px);grid-template-columns:repeat(3,minmax(0,1fr));padding:clamp(20px,2.6vw,48px) 5vw 5vw;overflow-anchor:none}
 #photos a{display:block;overflow:hidden;cursor:zoom-in;border-radius:9px;background:#ede6d9;aspect-ratio:4/3}

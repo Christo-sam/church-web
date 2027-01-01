@@ -13,7 +13,7 @@ const site=JSON.parse(readFileSync('site-content.json','utf8'))
 const second=site.photos.home2.src
 const {categories,pictures}=albums(site.gallery)
 const escape=text=>text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const sources=new Set(pictures.map(({path})=>'/'+path))
+const sources=new Set()
 sources.add('/explore/places.webp')
 sources.add(second)
 for(const event of events) if(event.image && existsSync('dist'+event.image)) sources.add(event.image)
@@ -45,17 +45,66 @@ async function optimise(src){
 const queue=[...sources]
 await Promise.all([1,2,3].map(async()=>{while(queue.length) await optimise(queue.pop())}))
 
+// Make the same center crop as the grid's object-fit:cover. Originals stay intact.
+async function thumbnails(src){
+  const image=sharp('dist'+src)
+  const meta=await image.metadata()
+  const {width,height}=meta.autoOrient || meta
+  const max=Math.min(1280,width,Math.max(1,Math.floor(height*4/3)))
+  const set=[]
+  for(const w of [240,400,640,960].filter(n=>n<max*.9).concat(max)){
+    const bytes=await image.clone().rotate().resize(w,Math.round(w*.75))
+      .webp({quality:88,smartSubsample:true}).toBuffer()
+    set.push(asset(bytes,'webp')+' '+w+'w')
+  }
+  return set.join(', ')
+}
+function asset(bytes,ext){
+  const hash=createHash('sha256').update(bytes).digest('hex').slice(0,24)
+  const file='responsive/'+hash+'.'+ext
+  write(file,bytes)
+  return '/'+file
+}
+const pending=[...pictures]
+await Promise.all([1,2,3].map(async()=>{
+  while(pending.length){
+    const item=pending.pop()
+    item.set=await thumbnails('/'+item.path)
+  }
+}))
+
 function gallery(){
-  const tabs=Object.entries({all:'All photos',...categories}).map(([id,label])=>
-    `<button type="button" role="tab" id="tab-${id}" data-filter="${id}" aria-controls="photos" aria-selected="${id==='all'}" tabindex="${id==='all'?0:-1}">${escape(label)}</button>`).join('\n')
-  const links=pictures.map(({groups,path,alt:description})=>{
-    const alt=escape(description)
-    const category=groups.join(' ')
-    const {width,height,srcset}=variants.get('/'+path)
-    return `<a href="/${path}" data-category="${category}" aria-label="Enlarge photo — ${alt}"><img alt="${alt}" width="${width}" height="${height}" loading="lazy" decoding="async" sizes="(max-width:700px) 44vw, 29vw" data-set="${srcset}"><noscript><img alt="${alt}" src="/${path}" loading="lazy"></noscript></a>`
+  const limit=12
+  const sizes='(max-width:700px) 44vw, 29vw'
+  const index={}
+  const tabs=Object.entries({all:'All photos',...categories}).map(([id,label])=>{
+    const items=id==='all'?pictures:pictures.filter(p=>p.groups.includes(id))
+    const pages=[]
+    for(let start=0;start<items.length;start+=limit){
+      const batch=items.slice(start,start+limit).map(({path,alt,set})=>({src:'/'+path,alt,set}))
+      // The first All Photos batch is already in the initial markup.
+      pages.push(id==='all' && start===0 ? null : asset(JSON.stringify(batch),'json'))
+    }
+    index[id]={count:items.length,pages}
+    return `<button type="button" role="tab" id="tab-${id}" data-filter="${id}" aria-controls="photos" aria-selected="${id==='all'}" tabindex="${id==='all'?0:-1}">${escape(label)}</button>`
   }).join('\n')
+  function link({groups,path,alt:description,set},staticOnly=false){
+    const alt=escape(description)
+    const fallback=set.split(' ')[0]
+    const source=staticOnly ? `src="${fallback}" srcset="${set}"` : `data-set="${set}"`
+    return `<a href="/${path}" data-category="${groups.join(' ')}" aria-label="Enlarge photo — ${alt}"><img alt="${alt}" width="4" height="3" loading="lazy" decoding="async" sizes="${sizes}" ${source}></a>`
+  }
+  // Keep all photos accessible without JavaScript, outside the paginated page.
+  write('gallery/static.html',`<!doctype html><html lang="en"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+    <title>All photos | El-Shaddai Church</title><link rel="stylesheet" href="/style.css">
+    <main><a href="/gallery/">Back to gallery</a><div id="photos">${pictures.map(item=>link(item,true)).join('')}</div></main></html>`)
   return `<div class="album-tabs" role="tablist" aria-label="Photo categories" hidden>${tabs}</div>
-    <div id="photos" role="tabpanel" aria-labelledby="tab-all">${links}<p id="empty-album" hidden>No photos in this album yet.</p></div>`
+    <script type="application/json" id="album-index">${JSON.stringify({limit,sizes,index})}</script>
+    <div id="photos" role="tabpanel" aria-labelledby="tab-all">${pictures.slice(0,limit).map(item=>link(item)).join('\n')}</div>
+    <div class="album-controls"><p role="status" id="album-status"></p>
+    <button class="pill" id="album-more" hidden type="button" aria-controls="photos">Load more photos</button>
+    <noscript><a href="/gallery/static.html">See all photos</a></noscript></div>`
 }
 for(const page of pages){
   let first=true
@@ -87,4 +136,4 @@ for(const file of ['style.css','explore/guide.css']){
   write(file,read(file).replace(/\/\.netlify\/images\?url=([^&]+)&w=(\d+)&fm=webp&q=\d+/g,(_,src,w)=>background(src,Number(w))))
 }
 
-finishBuild(pages,variants)
+finishBuild(pages,variants,pictures)
