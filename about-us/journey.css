@@ -51,3 +51,8 @@
   .chapters h2{font-size:min(5vw,3.5rem);margin-top:12px}
   .identity h3{margin-top:20px}
 }
+
+/* Keep a short history card compact until a separate founder portrait is available. */
+.chapters section.history-no-photo{min-height:0}
+.chapters section.history-no-photo>div{grid-template-columns:1fr}
+.chapters section.history-no-photo p{max-width:70ch}

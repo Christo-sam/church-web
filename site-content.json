@@ -95,11 +95,11 @@
     "browserTitle": "About Us | El-Shaddai Church",
     "description": "Get to know El-Shaddai Church in Indore through Sunday worship, Cottage Meetings, Sunday school and our annual retreat.",
     
-    "historyPublished": false,
-    "churchHistoryLabel":"01/Church History",
+    "historyPublished": true,
+    "churchHistoryLabel":"01 / Church History",
     "churchHistoryTitle":"Church History",
     "founderName": "Pr. George",
-    "founderBio": "Pastor George founded the Church..\nDetails to. be added",
+    "founderBio": "Pastor George founded El-Shaddai Church in Indore.",
 
     "churchLabel": "02 / Our church",
     "churchTitle": "Who we are",

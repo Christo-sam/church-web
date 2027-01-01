@@ -62,7 +62,11 @@ function renderAbout(html) {
     }).join('')
   }
   if (showHistory) {
-    fields.aboutFounder = image('aboutFounder')
+    // A copied pastor image must not be presented as the founder's photo.
+    const hasFounderPhoto = Boolean(photos.aboutFounder?.src) &&
+      photos.aboutFounder.src !== photos.aboutPastor?.src
+    fields.aboutFounder = hasFounderPhoto ? image('aboutFounder') : ''
+    fields.historyCardClass = hasFounderPhoto ? '' : 'history-no-photo'
     fields.founderBio = paragraphs(about.founderBio)
   } else {
     // The hidden first chapter should not leave a gap in visible numbering.
