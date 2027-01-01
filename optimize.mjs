@@ -1,6 +1,11 @@
 // Finalize only the public build. Never rewrite the editor's content or original photos.
 import {existsSync,readFileSync,writeFileSync} from 'node:fs'
-const origin='https://elshaddaichurchofgod.netlify.app'
+const origin='https://elshaddaichurchofgod.in'
+const sections={
+  'about-us':'About Us',gallery:'Gallery',explore:'Explore Indore',
+  'home-groups':'Home Groups','reach-out':'Reach Out',
+  'kids-teens':'Kids and Teens','church-retreat':'Church Retreat'
+}
 export function finishBuild(pages,variants){
   const urls=[]
   for(const page of pages){
@@ -20,6 +25,18 @@ export function finishBuild(pages,variants){
         '<meta property="og:'+key+'" content="'+value+'">')
     }
     if(!html.includes('name="twitter:card"'))html=html.replace('</head>','<meta name="twitter:card" content="summary_large_image">\n</head>')
+    const label=sections[page.split('/')[0]]
+    if(label){
+      const schema={
+        '@context':'https://schema.org','@type':'BreadcrumbList',
+        itemListElement:[
+          {'@type':'ListItem',position:1,name:'Home',item:origin+'/'},
+          {'@type':'ListItem',position:2,name:label,item:url}
+        ]
+      }
+      ensure(/<script id="breadcrumbs"[^>]*>[\s\S]*?<\/script>/,
+        '<script id="breadcrumbs" type="application/ld+json">'+JSON.stringify(schema)+'</script>')
+    }
     // Fix old links to public pages that moved from .html to directory URLs.
     html=html.replace(/(<a\b[^>]*? href=")\/([a-z-]+)\.html(?=["?#])/gi,
       (match,prefix,name)=>pages.includes(name+'/index.html')?prefix+'/'+name+'/':match)

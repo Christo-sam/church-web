@@ -87,7 +87,7 @@ for (const path of [...Object.keys(pages), 'gallery/index.html', 'explore/index.
   if(index!==keys.length) throw Error('Photo count changed on '+path)
   html=html.replace(/(<meta property="og:image" content="[^"]*\?url=)[^&"]+/,(_,prefix)=>prefix+photo(keys[0]).src)
   if(path==='index.html'){
-    html=html.replace(/("image": "https:\/\/elshaddaichurchofgod.netlify.app)[^"]+/,(_,prefix)=>prefix+photo('home1').src)
+    html=html.replace(/("image": "https:\/\/elshaddaichurchofgod\.in)[^"]+/,(_,prefix)=>prefix+photo('home1').src)
     html=replace(html,/<h2 id="meeting-title">[\s\S]*?<\/dl>/,`<h2 id="meeting-title">${escape(meeting.heading)} <em>${escape(meeting.accent)}</em></h2>
   <h3>${escape(meeting.service)}</h3>
   <dl>${rows.join('\n')}</dl>`)
