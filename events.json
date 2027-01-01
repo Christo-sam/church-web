@@ -9,11 +9,11 @@
   },
   {
     "title": "Friday Fasting Prayer",
-    "repeat": "weekly",
-    "start": "2027-01-01T10:00",
+    "start": "2027-01-01T11:00",
     "end": "2028-12-29T00:37",
-    "url": "",
-    "visible": true,
+    "url": "https://maps.app.goo.gl/3w4hrR9rbCAZcnyE6",
+    "repeat": "weekly",
+    "visible": false,
     "image": "/photos/fasting-prayer.webp"
   }
 ]
