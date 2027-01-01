@@ -37,6 +37,11 @@ const icons = {
   heart: '<path d="M36 66 7 37C-11 18 14 -8 31 12L36 18 41 12C58 -8 83 18 65 37Z"/>'
 }
 function renderAbout(html) {
+  // Keep the founder's draft in the source, but omit it entirely from the
+  // public page until the owner explicitly marks the history as ready.
+  const showHistory = about.historyPublished === true
+  const historyBlock = /<!-- church-history:start -->[\s\S]*?<!-- church-history:end -->/
+  if (!showHistory) html = html.replace(historyBlock, '')
   const paragraphs = text => text.trim().split(/\n\s*\n/).map(line => '<p>'+escape(line)+'</p>').join('\n')
   function image(key) {
     const {src,alt} = photo(key)
@@ -55,6 +60,15 @@ function renderAbout(html) {
       if (!/^(?:\/(?![\/\\])|https:\/\/)[^\s]*$/.test(url) || new URL(url,'https://example.org').protocol!=='https:') throw Error('Invalid About Us link')
       return `<a class="under" href="${escape(url)}">${escape(text)}</a>`
     }).join('')
+  }
+  if (showHistory) {
+    fields.aboutFounder = image('aboutFounder')
+    fields.founderBio = paragraphs(about.founderBio)
+  } else {
+    // The hidden first chapter should not leave a gap in visible numbering.
+    for (const [key,number] of [['churchLabel','01'],['pastorLabel','02'],['valuesLabel','03']]) {
+      fields[key] = escape(about[key]).replace(/^\d+\s*\//,number+' /')
+    }
   }
   return html.replace(/(<meta property="og:image" content="[^"]*\?url=)[^&"]+/,(_,prefix)=>prefix+photo('aboutChurch').src)
     .replace(/{{(\w+)}}/g,(_,key)=>fields[key] ?? escape(about[key]))
