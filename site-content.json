@@ -132,31 +132,6 @@
     ]
   },
   "gallery": {
-    "school": {
-      "title": "Sunday School & Youngsters",
-      "photos": [
-        {
-          "src": "/photos/gallery-34d9e242-b918-4280-adf0-254848c51921.jpg",
-          "alt": "ids ",
-          "order": -1798796331035
-        },
-        {
-          "src": "/photos/gallery-f33ec827-a7ad-4583-8614-0f7717370432.jpg",
-          "alt": "Thumbs Up",
-          "order": -1798796330829
-        },
-        {
-          "src": "/photos/kids-37251540-8fd9-4da3-9e46-79ec56a8c354.jpg",
-          "alt": "Youngsters in matching shirts after a gathering",
-          "order": 1
-        },
-        {
-          "src": "/photos/children.jpeg",
-          "alt": "Learning together at Sunday school",
-          "order": 5
-        }
-      ]
-    },
     "fellowship": {
       "title": "Fellowship",
       "photos": [
@@ -241,6 +216,31 @@
           "order": 11
         }
       ]
-    }
+    },
+    "school": {
+      "title": "Sunday School & Youngsters",
+      "photos": [
+        {
+          "src": "/photos/gallery-34d9e242-b918-4280-adf0-254848c51921.jpg",
+          "alt": "ids ",
+          "order": -1798796331035
+        },
+        {
+          "src": "/photos/gallery-f33ec827-a7ad-4583-8614-0f7717370432.jpg",
+          "alt": "Thumbs Up",
+          "order": -1798796330829
+        },
+        {
+          "src": "/photos/kids-37251540-8fd9-4da3-9e46-79ec56a8c354.jpg",
+          "alt": "Youngsters in matching shirts after a gathering",
+          "order": 1
+        },
+        {
+          "src": "/photos/children.jpeg",
+          "alt": "Learning together at Sunday school",
+          "order": 5
+        }
+      ]
+    },
   }
 }
