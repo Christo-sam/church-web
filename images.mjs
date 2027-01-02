@@ -74,10 +74,11 @@ await Promise.all([1,2,3].map(async()=>{
 }))
 
 function gallery(){
+  const labels=site.pages.gallery['Gallery controls']
   const limit=12
   const sizes='(max-width:700px) 44vw, 29vw'
   const index={}
-  const tabs=Object.entries({all:'All photos',...categories}).map(([id,label])=>{
+  const tabs=Object.entries({all:labels['All photos tab'],...categories}).map(([id,label])=>{
     const items=id==='all'?pictures:pictures.filter(p=>p.groups.includes(id))
     const pages=[]
     for(let start=0;start<items.length;start+=limit){
@@ -97,14 +98,14 @@ function gallery(){
   // Keep all photos accessible without JavaScript, outside the paginated page.
   write('gallery/static.html',`<!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-    <title>All photos | El-Shaddai Church</title><link rel="stylesheet" href="/style.css">
-    <main><a href="/gallery/">Back to gallery</a><div id="photos">${pictures.map(item=>link(item,true)).join('')}</div></main></html>`)
+    <title>${escape(site.pages.gallery['Search and sharing']['Browser title'])}</title><link rel="stylesheet" href="/style.css">
+    <main><a href="/gallery/">${escape(labels['Back link'])}</a><div id="photos">${pictures.map(item=>link(item,true)).join('')}</div></main></html>`)
   return `<div class="album-tabs" role="tablist" aria-label="Photo categories" hidden>${tabs}</div>
-    <script type="application/json" id="album-index">${JSON.stringify({limit,sizes,index})}</script>
+    <script type="application/json" id="album-index">${JSON.stringify({limit,sizes,index,labels}).replaceAll('<','\\u003c')}</script>
     <div id="photos" role="tabpanel" aria-labelledby="tab-all">${pictures.slice(0,limit).map(item=>link(item)).join('\n')}</div>
     <div class="album-controls"><p role="status" id="album-status"></p>
-    <button id="album-more" hidden type="button" aria-controls="photos">Load More</button>
-    <noscript><a href="/gallery/static.html">See all photos</a></noscript></div>`
+    <button id="album-more" hidden type="button" aria-controls="photos">${escape(labels['Load button'])}</button>
+    <noscript><a href="/gallery/static.html">${escape(labels['View all link'])}</a></noscript></div>`
 }
 for(const page of pages){
   let first=true

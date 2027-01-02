@@ -18,7 +18,7 @@
     buttons.forEach(button => button.disabled = events.length < 2)
     if (!events.length) {
       current = null
-      slide.textContent = 'No upcoming events right now.'
+      slide.textContent = slide.dataset.empty
       return
     }
     const nextExpiry = Math.min(...events.map(entry => entry.slot.refresh))
@@ -75,7 +75,7 @@
       }
       lastRead = Date.now()
     } catch {
-      if (!lastRead) slide.textContent = 'Events are unavailable right now. Please check back soon.'
+      if (!lastRead) slide.textContent = slide.dataset.error
     }
   }
   let transition = Promise.resolve()

@@ -2,7 +2,7 @@ import { navigation } from './navigation.mjs'
 // Render editable content in the deployed HTML so visitors need no extra fetch.
 import { readFileSync, writeFileSync } from 'node:fs'
 const read = path => readFileSync(path,'utf8')
-const {photos, meeting, sermons, about} = JSON.parse(read('site-content.json'))
+const {photos, meeting, sermons, about, pages:copy} = JSON.parse(read('site-content.json'))
 const escape = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 function photo(key) {
   const item = photos[key]
@@ -10,7 +10,8 @@ function photo(key) {
   return item
 }
 const pages = {
-  'index.html':['home1','faith','parallax'],
+  'index.html':['home1','faith','parallax','metro'],
+  'explore/index.html':['guide0','guide1','guide2','guide3','guide4','guide5'],
   'reach-out/index.html':['contact'],
   'home-groups/index.html':['groupsBanner','groupsPhoto'],
   'kids-teens/index.html':['kids'],
@@ -79,11 +80,29 @@ function renderAbout(html) {
 }
 
 // Build the shared header into each page before it reaches the browser.
-for (const path of [...Object.keys(pages), 'gallery/index.html', 'explore/index.html', 'about-us/index.html']) {
+for (const path of [...Object.keys(pages), 'gallery/index.html', 'about-us/index.html']) {
   const page = '/' + path.replace(/index\.html$/, '')
   const header = '<!-- site-navigation -->'
   let html = replace(read(path), /<!-- site-navigation -->(?:\s*<header>[\s\S]*?<\/header>)?/, header + '\n' + navigation(page))
   if (page==='/about-us/') html=renderAbout(html)
+  else {
+    const sections=copy[page==='/'?'home':page.split('/')[1]]
+    html=html.replace(/{{([^{}|]+)\|([^{}|]+)}}/g,(_,section,key)=>{
+      const text=sections[section][key]
+      if (!text?.trim()) throw Error('Missing '+path+' '+section+' '+key)
+      if (/^Link destination|^Google Maps link$/.test(key)) {
+        if (!/^(?:\/(?!\/)|#[\w-]+|https:\/\/)[^\s\\]*$/.test(text) || new URL(text,'https://elshaddaichurchofgod.in').protocol!=='https:') throw Error('Invalid link in '+section)
+      }
+      if ((key.endsWith(' URL') || key==='Google Maps link') &&
+          (!/^https:\/\/[^\s\\]+$/.test(text) || new URL(text).protocol!=='https:')) throw Error('Invalid '+key)
+      if (key==='Playlist ID' && !/^[\w-]+$/.test(text)) throw Error('Invalid playlist ID')
+      if (key==='Contact email' && !/^[\w.+-]+@[\w.-]+\.[a-z]+$/i.test(text)) throw Error('Invalid email')
+      return escape(text)
+    })
+  }
+  const info=copy.home['Search and sharing']
+  html=html.replace(/<meta property="og:site_name" content="[^"]*">/,()=>'<meta property="og:site_name" content="'+escape(info['Church name'])+'">')
+  if(page==='/gallery/')html=html.replace(/(<meta property="og:image" content="[^"]*\?url=)[^&"]+/,(_,prefix)=>prefix+photo('galleryShare').src)
   const keys = pages[path]
   if (!keys) {
     writeFileSync(path, html)
@@ -104,7 +123,27 @@ for (const path of [...Object.keys(pages), 'gallery/index.html', 'explore/index.
   }))
   if(index!==keys.length) throw Error('Photo count changed on '+path)
   html=html.replace(/(<meta property="og:image" content="[^"]*\?url=)[^&"]+/,(_,prefix)=>prefix+photo(keys[0]).src)
+  if(page==='/explore/') {
+    html=html.replace(/<div class="scene scene-([024])" aria-hidden="true"><\/div>/g,(original,n)=>{
+      const key='food'+n
+      if(!photos[key].src)return original
+      const {src,alt}=photo(key)
+      return '<img class="scene place-photo" loading="lazy" src="'+src+'" alt="'+escape(alt)+'">'
+    })
+  }
   if(path==='index.html'){
+    html=html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)<\/script>/,(_,tag,json)=>{
+      const schema=JSON.parse(json)
+      const church=schema['@graph'].find(item=>item['@id'].endsWith('#church'))
+      for(const node of schema['@graph'])node.name=info['Church name']
+      church.address.streetAddress=info['Street address']
+      church.address.addressLocality=info.City
+      church.address.addressRegion=info.State
+      church.sameAs=[info['Instagram URL'],info['YouTube URL']]
+      church.email=copy['reach-out'].Contact['Contact email']
+      church.hasMap=copy.home['Home screen']['Google Maps link']
+      return tag+JSON.stringify(schema,null,2).replaceAll('<','\\u003c')+'</script>'
+    })
     html=html.replace(/("image": "https:\/\/elshaddaichurchofgod\.in)[^"]+/,(_,prefix)=>prefix+photo('home1').src)
     html=replace(html,/<h2 id="meeting-title">[\s\S]*?<\/dl>/,`<h2 id="meeting-title">${escape(meeting.heading)} <em>${escape(meeting.accent)}</em></h2>
   <h3>${escape(meeting.service)}</h3>

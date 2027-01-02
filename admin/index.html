@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'self'">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
 <title>Website admin | El-Shaddai Church</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf7ef;color:#19342a;font:16px/1.5 Arial,sans-serif}
@@ -46,17 +47,17 @@ textarea{display:block;width:100%;font:16px/1.6 Arial;padding:12px;border-radius
  #times button{justify-self:end}
  header{font-size:14px;gap:6px}
 }
-:is(#aboutFields,#readings,#galleryFields){border-top:1px solid #c6cec3}
-:is(#aboutFields,#readings,#galleryFields) details{border-bottom:1px solid #c6cec3;scroll-margin-top:12px}
-:is(#aboutFields,#readings,#galleryFields) summary{display:flex;gap:12px;align-items:center;padding:14px 8px;list-style:none;font-weight:bold}
-:is(#aboutFields,#readings,#galleryFields) summary::-webkit-details-marker{display:none}
-:is(#aboutFields,#readings,#galleryFields) summary::after{content:"+";margin-left:auto;font:24px/1 Arial}
-:is(#aboutFields,#readings,#galleryFields) details[open] summary::after{content:"−"}
-:is(#aboutFields,#readings,#galleryFields) summary small{font:600 12px Arial;background:#ffdfab;color:#523805;padding:4px 8px;border-radius:20px}
-:is(#aboutFields,#readings,#galleryFields) details[open]{background:white}
-:is(#aboutFields,#readings,#galleryFields) details[open] summary{padding-inline:16px;background:#e5ecdf}
-:is(#aboutFields,#readings,#galleryFields) details>div{padding:0 16px 8px}
-:is(#aboutFields,#readings,#galleryFields) details:focus-within{border-color:#617869}
+:is(#aboutFields,#readings,#galleryFields,#pageFields){border-top:1px solid #c6cec3}
+:is(#aboutFields,#readings,#galleryFields,#pageFields) details{border-bottom:1px solid #c6cec3;scroll-margin-top:12px}
+:is(#aboutFields,#readings,#galleryFields,#pageFields) summary{display:flex;gap:12px;align-items:center;padding:14px 8px;list-style:none;font-weight:bold}
+:is(#aboutFields,#readings,#galleryFields,#pageFields) summary::-webkit-details-marker{display:none}
+:is(#aboutFields,#readings,#galleryFields,#pageFields) summary::after{content:"+";margin-left:auto;font:24px/1 Arial}
+:is(#aboutFields,#readings,#galleryFields,#pageFields) details[open] summary::after{content:"−"}
+:is(#aboutFields,#readings,#galleryFields,#pageFields) summary small{font:600 12px Arial;background:#ffdfab;color:#523805;padding:4px 8px;border-radius:20px}
+:is(#aboutFields,#readings,#galleryFields,#pageFields) details[open]{background:white}
+:is(#aboutFields,#readings,#galleryFields,#pageFields) details[open] summary{padding-inline:16px;background:#e5ecdf}
+:is(#aboutFields,#readings,#galleryFields,#pageFields) details>div{padding:0 16px 8px}
+:is(#aboutFields,#readings,#galleryFields,#pageFields) details:focus-within{border-color:#617869}
 #about img{margin:12px 0}
 #about input[type=file]{font-size:14px;padding:8px}
 #about textarea{min-height:6rem}
@@ -80,6 +81,7 @@ nav button[data-page=performance]{grid-column:1/-1}
 <h1>Website admin</h1>
 <nav aria-label="Editors">
 <button data-page="events" aria-pressed="true">Upcoming events</button>
+<button data-page="pages" aria-pressed="false">Page content</button>
 <button data-page="photos" aria-pressed="false">Photos</button>
 <button data-page="sunday" aria-pressed="false">Sunday meeting</button>
 <button data-page="sermons" aria-pressed="false">Sermons</button>
@@ -130,6 +132,12 @@ nav button[data-page=performance]{grid-column:1/-1}
 <p>Edit the three readings under From the Word. Leave a blank line between paragraphs. The YouTube videos update separately.</p>
 <div id="readings"></div>
 </section>
+<section id="pages" class="panel" hidden>
+<div class="row"><h2>Page content</h2><a id="viewPage" target="_blank" rel="noopener">View live page ↗</a></div>
+<label>Choose a page<select id="pagePicker"></select></label>
+<p>Open a section to edit its wording and links. Changes stay in this tab when you switch pages. Use About Us for Church History, Photos for banners and Gallery for albums.</p>
+<div id="pageFields"></div>
+</section>
 <section id="about" class="panel" hidden>
 <div class="row"><h2>About Us</h2><a href="/about-us/" target="_blank" rel="noopener">View live page ↗</a></div>
 <p>Open a section to edit it. Leave a blank line between paragraphs. The photos here only affect About Us. Choose a JPG, PNG or WebP up to 15 MB.</p>
@@ -144,8 +152,8 @@ nav button[data-page=performance]{grid-column:1/-1}
 <h2>Performance Optimization</h2>
 <p>Every deployment generates responsive photos, reserves image space, prioritizes the first photo, refreshes search and sharing tags, rebuilds the sitemap and repairs old page links.</p>
 <article style="display:block">
-<h3>Check the live website</h3>
-<p>Run checks all eight public pages for photo, SEO, link and file issues. Other bugs may need a code change.</p>
+<h3>Check <a href="https://elshaddaichurchofgod.in/admin/#performance">elshaddaichurchofgod.in</a></h3>
+<p>Run checks the canonical addresses, social sharing URLs, sitemap and robots.txt on the production domain. It checks all eight public pages for photo, SEO, link and file issues. Other bugs may need a code change.</p>
 <label>GitHub token for a fresh build (optional)<input type="password" id="runKey" autocomplete="off" spellcheck="false"></label>
 <p>Leave blank to check only. With a publishing token, Run commits a build request to GitHub, waits for Netlify and checks the result. Unpublished edits stay in this tab.</p>
 <button class="primary" id="runOptimization">Run</button>
@@ -164,5 +172,5 @@ nav button[data-page=performance]{grid-column:1/-1}
 </main>
 <div id="idleWarning" role="alert" hidden>One minute until sign-out. Unpublished edits will be lost. <button type="button">Stay signed in</button></div>
 <script src="/schedule.js?v=weekly1"></script>
-<script src="/admin/admin.js?v=performance1"></script>
+<script src="/admin/admin.js?v=pages1"></script>
 </body></html>

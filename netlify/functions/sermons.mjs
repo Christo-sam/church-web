@@ -1,5 +1,6 @@
 // Only fetch this church's public playlist. Cache successful responses at the edge.
-const playlist = 'PLmqQa_gW7H2YxyZMjT7MHxIh9GxxK-1AP'
+import {readFileSync} from 'node:fs'
+const playlist = JSON.parse(readFileSync('site-content.json','utf8')).pages.home.Sermons['Playlist ID']
 async function youtube(path) {
   const response = await fetch('https://www.youtube.com/' + path, {signal: AbortSignal.timeout(6500)})
   if (!response.ok) throw Error('YouTube status ' + response.status)

@@ -44,6 +44,7 @@ export function finishBuild(pages,variants,pictures){
   }
   writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
     urls.map(url=>'  <url><loc>'+url+'</loc></url>').join('\n')+'\n</urlset>\n')
+  writeFileSync('dist/robots.txt',readFileSync('dist/robots.txt','utf8').replace(/^Sitemap:.*$/m,'Sitemap: '+origin+'/sitemap.xml'))
   const run=existsSync('.optimization.json')?JSON.parse(readFileSync('.optimization.json','utf8')).run:null
   const outputs=new Set([...variants.values()].flatMap(v=>v.sizes.map(s=>s.url)))
   const originals=new Set(variants.keys())
@@ -51,6 +52,6 @@ export function finishBuild(pages,variants,pictures){
     originals.add('/'+path)
     for(const item of set.split(', ')) outputs.add(item.split(' ')[0])
   }
-  writeFileSync('dist/optimization.json',JSON.stringify({run,built:new Date().toISOString(),
+  writeFileSync('dist/optimization.json',JSON.stringify({origin,run,built:new Date().toISOString(),
     pages:pages.length,photos:originals.size,versions:outputs.size}))
 }

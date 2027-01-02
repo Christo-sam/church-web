@@ -6,7 +6,7 @@ const tabs=[...bar.querySelectorAll('button')]
 const more=document.querySelector('#album-more')
 const status=document.querySelector('#album-status')
 const motion=matchMedia('(prefers-reduced-motion: no-preference)')
-const {limit,sizes,index}=JSON.parse(document.querySelector('#album-index').textContent)
+const {limit,sizes,index,labels}=JSON.parse(document.querySelector('#album-index').textContent)
 const initial=[...grid.querySelectorAll('a')].map(a=>{
   const image=a.querySelector('img')
   return {src:a.getAttribute('href'),alt:image.alt,set:image.dataset.set}
@@ -70,7 +70,7 @@ async function appendBatch(first=false){
   state.loading=true
   more.disabled=true
   grid.setAttribute('aria-busy','true')
-  status.textContent='Loading photos…'
+  status.textContent=labels['Loading message']
   try{
     const items=await batch(state,shown/limit)
     if(state!==album)return
@@ -84,12 +84,12 @@ async function appendBatch(first=false){
     })
     if(!first)cards[0]?.focus({preventScroll:true})
     more.hidden=shown>=state.count
-    more.textContent='Load More'
+    more.textContent=labels['Load button']
     status.textContent=''
   }catch{
     if(state!==album)return
-    status.textContent='Could not load photos. Please try again.'
-    more.textContent='Retry'
+    status.textContent=labels['Error message']
+    more.textContent=labels['Retry button']
     more.hidden=false
   }finally{
     if(state===album){
@@ -115,7 +115,7 @@ function select(tab){
   if(album.count)appendBatch(true)
   else{
     grid.removeAttribute('aria-busy')
-    status.textContent='No photos in this album yet.'
+    status.textContent=labels['Empty message']
   }
 }
 more.onclick=()=>appendBatch()
@@ -156,7 +156,7 @@ function move(step){
       next=original(items[index%limit])
       await next.decode()
     }catch{
-      if(active===session) viewer.querySelector('span').textContent='Could not load photo'
+      if(active===session) viewer.querySelector('span').textContent=labels['Viewer error']
       return
     }
     if(active!==session || !viewer.open)return

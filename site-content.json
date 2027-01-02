@@ -47,6 +47,50 @@
     "aboutFounder": {
       "src": "/photos/PastorPic.png",
       "alt": "Founder and his Family"
+    },
+    "metro": {
+      "src": "/photos/metro-reference.webp",
+      "alt": "A metro train arriving at a station"
+    },
+    "guide0": {
+      "src": "/explore/interior.webp",
+      "alt": "An ornate hall with chandeliers and a painted ceiling"
+    },
+    "guide1": {
+      "src": "/explore/rajwada.webp",
+      "alt": "Rajwada Palace with its red shutters and projecting balconies"
+    },
+    "guide2": {
+      "src": "/explore/lal-bagh.webp",
+      "alt": "Chandeliers beneath the painted ceiling of Lal Bagh Palace"
+    },
+    "guide3": {
+      "src": "/explore/sirpur-lake.webp",
+      "alt": "Clouds over the water at Sirpur Lake"
+    },
+    "guide4": {
+      "src": "/explore/patalpani.webp",
+      "alt": "Patalpani Waterfall cascading down a green hillside"
+    },
+    "guide5": {
+      "src": "/explore/gulawat.webp",
+      "alt": "Pink lotus flowers on a pond surrounded by trees"
+    },
+    "food0": {
+      "src": "",
+      "alt": ""
+    },
+    "food2": {
+      "src": "",
+      "alt": ""
+    },
+    "food4": {
+      "src": "",
+      "alt": ""
+    },
+    "galleryShare": {
+      "src": "/photos/garden.webp",
+      "alt": "Church gallery"
     }
   },
   "meeting": {
@@ -94,13 +138,11 @@
     "title": "About us",
     "browserTitle": "About Us | El-Shaddai Church",
     "description": "Get to know El-Shaddai Church in Indore through Sunday worship, Cottage Meetings, Sunday school and our annual retreat.",
-    
     "historyPublished": true,
-    "churchHistoryLabel":"01 / Church History",
-    "churchHistoryTitle":"Church History",
+    "churchHistoryLabel": "01 / Church History",
+    "churchHistoryTitle": "Church History",
     "founderName": "Pr. George",
     "founderBio": "Pastor George founded El-Shaddai Church in Indore.",
-
     "churchLabel": "02 / Our church",
     "churchTitle": "Who we are",
     "intro": "We’re far from perfect, but we’re trying to live out the gospel with open hearts, real love, and a deep desire to grow as one gospel centered family..\n\nToday, we still meet on Sundays to worship, and in homes across the city during the week.",
@@ -108,12 +150,10 @@
     "visions": "To set the captives free\nTo reveal believers’ true identity as sons and daughters of God the Father\nTo reign in life and equip others to do the same in every area",
     "missionTitle": "Our Mission:",
     "mission": "We are all about building a family of wholehearted Jesus lovers who experience and carry God’s love and presence every single day—because true Christianity is a living union between God and humanity.",
-    
     "pastorLabel": "03 / Spiritual Leader",
     "pastorTitle": "About our Pastor",
     "pastorName": "Pr. Michael Mathew",
     "bio": "Pastor Michael Mathew has been serving as the Senior Pastor of the El-Shaddai Church of God Foundations, Indore for past 8-10 years with his family.\n\nAll through these years, God has strengthened us and helped us to grow in His Spirit.\n\nToday, led by Pastor and his family, we are dedicated to raising up a faithful generation for the end-time revival—growing stronger together as one family under Christ.\n\nOur heart is to win the lost and transform them into the likeness of Christ through discipleship. We live to preach the good news with undeniable demonstration of the love of God through signs and wonders by the power of the Holy Spirit.",
-    
     "valuesLabel": "04 / Goal",
     "valuesTitle": "What Matters to Us",
     "values": [
@@ -254,6 +294,353 @@
           "order": 5
         }
       ]
+    }
+  },
+  "pages": {
+    "home": {
+      "Search and sharing": {
+        "Browser title": "El-Shaddai Church of God Foundation | Sukhliya, Indore",
+        "Search description": "Join us in Sukhliya, Indore for Sunday School at 9 AM and Malayalam and Hindi worship at 10 AM. Find directions, watch sermons or send a prayer request.",
+        "Church name": "El-Shaddai Church of God Foundation",
+        "Street address": "Maa Sharda Nagar, Kabit Khedi, Sukhliya",
+        "City": "Indore",
+        "State": "Madhya Pradesh",
+        "Instagram URL": "https://www.instagram.com/El.ShaddaiChurch/",
+        "YouTube URL": "https://www.youtube.com/@ElShaddaiChurchIndore"
+      },
+      "Sermons": {
+        "Playlist ID": "PLmqQa_gW7H2YxyZMjT7MHxIh9GxxK-1AP",
+        "Label": "Sermons",
+        "Heading": "From the",
+        "Highlighted text": "Word.",
+        "Link text": "Watch Sunday Worship on YouTube →",
+        "Label 2": "Watch on YouTube"
+      },
+      "Upcoming Events": {
+        "Empty message": "No upcoming events right now.",
+        "Error message": "Events are unavailable right now. Please check back soon.",
+        "Heading": "Upcoming Events",
+        "Label": "Loading events…"
+      },
+      "Home screen": {
+        "Label": "Welcome to El-Shaddai Church of God Foundation",
+        "Title": "A place to",
+        "Highlighted text": "belong.",
+        "Paragraph": "We’re a church family in Indore learning to follow Jesus, love one another and serve our city.",
+        "Link destination": "#sundays",
+        "Link text": "Plan a Visit",
+        "Link text 2": "Latest Sermon",
+        "Google Maps link": "https://maps.app.goo.gl/4JzA8i3YwSrkk5Y79?g_st=ic",
+        "Link text 3": "Maa Sharda Nagar, Sukhliya, Indore, M.P."
+      },
+      "About us": {
+        "Label": "About us",
+        "Heading": "Faith is better",
+        "Highlighted text": "together.",
+        "Paragraph": "Some of us grew up in church. Others opened a Bible for the first time here. What brings us together is the grace we’ve found in Jesus.",
+        "Paragraph 2": "We make room for honest questions, pray for each other and share meals around the city. Come sit with us this Sunday and stay for chai.",
+        "Link destination": "/about-us/",
+        "Link text": "More about us"
+      },
+      "Sundays": {
+        "Label": "Sundays",
+        "Heading": "Join us for",
+        "Highlighted text": "worship.",
+        "Button text": "Sunday Meeting Details",
+        "Link text": "View on Google Maps"
+      },
+      "What’s a Sunday like?": {
+        "Question": "What’s a Sunday like?",
+        "Paragraph": "We sing, pray and listen to a message from the Bible. The gathering lasts about 120 minutes, followed by tea and conversation."
+      },
+      "What language is the service in?": {
+        "Question": "What language is the service in?",
+        "Paragraph": "Our Sunday services are conducted in Malayalam and Hindi. We welcome people from all backgrounds to worship and grow in Faith together."
+      },
+      "Do I need to register?": {
+        "Question": "Do I need to register?",
+        "Paragraph": "Just come as you are. Arrive ten minutes early if you’d like help finding a seat or meeting someone before worship starts."
+      },
+      "Can I attend if I'm not a Christian?": {
+        "Question": "Can I attend if I'm not a Christian?",
+        "Paragraph": "Absolutely! Whether you're exploring Christianity, have questions about Faith, or are simply curious, you're always welcome here."
+      },
+      "Community": {
+        "Label": "Community",
+        "Heading": "Life beyond",
+        "Highlighted text": "Sundays.",
+        "Paragraph": "Find a place to get to know people, ask for prayer or lend a hand.",
+        "Link destination": "/reach-out/?interest=home-groups",
+        "Link text": "Connect with a group"
+      },
+      "Home groups": {
+        "Heading": "Home groups",
+        "Paragraph": "We call it a Cottage Meeting. We gather in one another's homes to pray together, share from Bible, and enjoy a meal whenever possible.",
+        "Link destination": "/home-groups/",
+        "Link text": "Explore Home Groups →"
+      },
+      "Kids and teens": {
+        "Heading": "Kids and teens",
+        "Paragraph": "Children explore Scripture through stories and crafts. Teens meet for conversations about friendships, school and following Jesus.",
+        "Link destination": "/kids-teens/",
+        "Link text": "Explore Kids and Teens →"
+      },
+      "Serve with us": {
+        "Heading": "Serve with us",
+        "Paragraph": "Help welcome new visitors, set up for worship or prepare meals for neighbours. Tell us what you enjoy and when you’re free."
+      },
+      "Church Retreat": {
+        "Heading": "Church Retreat",
+        "Paragraph": "Once a year, we gather for a church retreat to worship, pray and spend time together. Come join us at our next retreat. We’d love to have you.",
+        "Link destination": "/church-retreat/",
+        "Link text": "Explore Church Retreat →"
+      },
+      "Gallery": {
+        "Label": "Photo gallery",
+        "Heading": "Life at",
+        "Highlighted text": "El-Shaddai.",
+        "Link destination": "/gallery/",
+        "Link text": "Explore Photos"
+      },
+      "Just moved to Indore": {
+        "Heading": "Just Moved to Indore?",
+        "Next line": "You’re Welcome Here.",
+        "Paragraph": "Moving to a new place can be exciting—and a little overwhelming. If you’re looking for a community, a place to connect, or just some friendly faces to get to know, we’d love to meet you.",
+        "Link destination": "/reach-out/",
+        "Link text": "Reach Out",
+        "Subheading": "A few things we love and think you will too.",
+        "Link destination 2": "/explore/",
+        "Link text 2": "Explore"
+      }
+    },
+    "home-groups": {
+      "Search and sharing": {
+        "Browser title": "Home Groups and Cottage Meetings in Indore | El-Shaddai Church",
+        "Search description": "Meet people from El-Shaddai Church in Indore over a meal, conversation and prayer. Learn what to expect and ask about the next Home Group."
+      },
+      "Banner": {
+        "Link destination": "/#community",
+        "Link text": "Community",
+        "Link text 2": "/ Indore",
+        "Title": "Home",
+        "Highlighted text": "Groups",
+        "Paragraph": "Share a meal (optional), talk about faith and pray with friends in homes across Indore.",
+        "Link destination 2": "#join",
+        "Link text 3": "Join a group",
+        "Link destination 3": "#gathering",
+        "Link text 4": "What to expect"
+      },
+      "What to expect": {
+        "Label": "What to expect",
+        "Heading": "A seat at",
+        "Highlighted text": "the table.",
+        "Paragraph": "On Sundays, we may only have time for a quick hello. Our Home Groups, also known as Cottage Meetings, give us the opportunity to come together, pray, and reflect on God's Word.",
+        "Paragraph 2": "As an ECF family, we gather in one another’s homes to grow in faith and fellowship. We pray for the host family, asking God to bless their home and everything they do. Before we leave, we share our prayer requests and pray for one another.",
+        "Paragraph 3": "If it’s your first visit, come as you are. You’re welcome to listen, even if you don’t know anyone yet."
+      },
+      "Join a group": {
+        "Label": "Join a Home Group",
+        "Heading": "Meet a group",
+        "Highlighted text": "near you.",
+        "Paragraph": "Tell us your name and the area of Indore you live in. We’ll help you find a group and share the time and address of the next gathering.",
+        "Link destination": "/reach-out/?interest=home-groups",
+        "Link text": "Reach Out"
+      }
+    },
+    "kids-teens": {
+      "Search and sharing": {
+        "Browser title": "Sunday School for Kids and Teens in Indore | El-Shaddai Church",
+        "Search description": "Join Sunday School at 9 AM at El-Shaddai Church in Sukhliya, Indore. Find out how children and teens explore the Bible, make friends and grow in faith."
+      },
+      "Page heading": {
+        "Title": "Kids + Teens"
+      },
+      "Gathering details": {
+        "Label": "Join us",
+        "Frequency": "Sundays",
+        "Heading": "Guiding young hearts to walk with",
+        "Highlighted text": "Jesus.",
+        "Paragraph": "Children and teens have a voice in our church today. We want them to know the love of Jesus in the way we listen to their questions, remember their stories and pray with them.",
+        "Paragraph 2": "Every Sunday at 9:00 AM, Kids Church/Sunday School opens its doors to children aged 0 to 20. It’s a lively, engaging space where little ones explore the gospel through stories, songs, crafts, and play. More than anything, we want every child to know they belong—and to grow up living with joy, purpose, and love",
+        "Paragraph 3": "What does it look like to follow Jesus when a friendship gets tough or school feels overwhelming? Teens bring these real-life questions to the Bible, talk them through with friends, and pray for one another.",
+        "Next line": "Our pastor and teachers are always around to help navigate these conversations, and beyond sundays, we occasionally gather for special sessions of worship and open dialogue to equip them for whatever they’re facing.",
+        "Subheading": "Coming for the first time?",
+        "Paragraph 4": "There’s a place for your family at El-Shaddai church. Malayalam and Hindi worship follows Sunday School at 10:00 AM."
+      },
+      "Invitation": {
+        "Invitation": "Wondering where to bring your child or when the teens meet?",
+        "Link destination": "/reach-out/?interest=kids-teens",
+        "Link text": "Reach Out"
+      }
+    },
+    "church-retreat": {
+      "Search and sharing": {
+        "Browser title": "Annual Church Retreat | El-Shaddai Church, Indore",
+        "Search description": "Join El-Shaddai Church in Indore for our annual retreat. Find time for worship, prayer and friendship, and ask about the next gathering."
+      },
+      "Page heading": {
+        "Title": "Church Retreat"
+      },
+      "Gathering details": {
+        "Label": "Join us",
+        "Frequency": "Annually",
+        "Heading": "Time away with our church family.",
+        "Paragraph": "On a Sunday morning, a conversation over tea can end just as it’s getting started. Once a year, our church retreat gives us time to pick up those conversations and get to know each other better.",
+        "Paragraph 2": "Our entire church heads off on a retreat—whether it’s up in the hills, to a well-known getaway, or somewhere completely unexplored. It’s our time to slow down, have honest conversations, and build deeper connections. Expect plenty of games, fun workshops, dancing, and karaoke. There’s always a fresh pot of chai brewing, and laughter echoes.",
+        "Paragraph 3": "If you’re new to El-Shaddai, we’d love to have you join us."
+      },
+      "Invitation": {
+        "Invitation": "Want to know when and where we’re meeting next?",
+        "Link destination": "/reach-out/?interest=church-retreat",
+        "Link text": "Reach Out"
+      }
+    },
+    "reach-out": {
+      "Search and sharing": {
+        "Browser title": "Contact El-Shaddai Church in Indore | Prayer and Visits",
+        "Search description": "Send a prayer request, ask about Home Groups or plan your first Sunday visit to El-Shaddai Church in Sukhliya, Indore."
+      },
+      "Contact": {
+        "Contact email": "indoregospelchurch@gmail.com",
+        "Label": "Reach out",
+        "Title": "We’d love to",
+        "Next line": "hear",
+        "Highlighted text": "from you."
+      },
+      "Contact form": {
+        "Group prompt": "Which area of Indore do you live in?",
+        "Message prompt": "What would you like to share?",
+        "Field label": "Name",
+        "Field label 2": "Phone number",
+        "Label": "(optional)",
+        "Question": "How can we help?",
+        "Email topic": "Home Groups",
+        "Option": "I’d like to visit a Home Group.",
+        "Email topic 2": "Faith",
+        "Option 2": "I’d like to learn more about Jesus.",
+        "Email topic 3": "Sundays",
+        "Option 3": "I’m planning my first Sunday visit.",
+        "Email topic 4": "Prayer",
+        "Option 4": "I’d like someone to pray with me.",
+        "Email topic 5": "Serving",
+        "Option 5": "I’d like to volunteer.",
+        "Email topic 6": "Kids and Teens",
+        "Option 6": "I’d like to ask about Kids and Teens.",
+        "Email topic 7": "Church Retreat",
+        "Option 7": "I’m interested in the next Church Retreat.",
+        "Field label 3": "Message",
+        "Help text": "Submit opens a draft in Gmail. Review it and tap Send to email the church.",
+        "Button text": "Submit",
+        "Help text 2": "Gmail didn’t open?",
+        "Link text": "Open your draft in Gmail on the web"
+      }
+    },
+    "gallery": {
+      "Search and sharing": {
+        "Browser title": "Church Photo Gallery | El-Shaddai Church, Indore",
+        "Search description": "Browse photos of Sunday School, youth activities, choir, fellowship and church retreats at El-Shaddai Church in Indore."
+      },
+      "Gallery controls": {
+        "All photos tab": "All photos",
+        "Load button": "Load More",
+        "Empty message": "No photos in this album yet.",
+        "Loading message": "Loading photos…",
+        "Error message": "Could not load photos. Please try again.",
+        "Retry button": "Retry",
+        "Viewer error": "Could not load photo",
+        "View all link": "See all photos",
+        "Back link": "Back to gallery"
+      },
+      "Page heading": {
+        "Label": "Photo gallery",
+        "Title": "Life at",
+        "Highlighted text": "El-Shaddai."
+      }
+    },
+    "explore": {
+      "Search and sharing": {
+        "Browser title": "Places to Visit and Eat in Indore | El-Shaddai Church",
+        "Search description": "Explore Indore with local recommendations from El-Shaddai Church. Find directions to Chappan Dukan, Rajwada Palace, Sirpur Lake, Patalpani and Gulawat."
+      },
+      "Page heading": {
+        "Title": "Our Recommendations"
+      },
+      "Section headings": {
+        "Heading": "Restaurants / Food places",
+        "Heading 2": "Places to explore"
+      },
+      "Chappan Dukan": {
+        "Subheading": "Chappan Dukan",
+        "Paragraph": "Start with a plate of poha topped with sev and a hot jalebi. Walk the length of the street before choosing your next snack.",
+        "Label": "Address",
+        "Street": "New Palasia",
+        "Next line": "Indore",
+        "Link destination": "https://www.google.com/maps/search/?api=1&query=Chappan%20Dukan%2C%20New%20Palasia%2C%20Indore%2C%20Madhya%20Pradesh%2C%20India",
+        "Link text": "Location"
+      },
+      "Sarafa Bazaar": {
+        "Subheading": "Sarafa Bazaar",
+        "Paragraph": "Come after dark, when jewellery shops give way to food stalls. Share a plate of bhutte ka kees and save room for malpua.",
+        "Label": "Address",
+        "Street": "Old Kasera Bakhal, Sarafa",
+        "Next line": "Indore",
+        "Link destination": "https://www.google.com/maps/search/?api=1&query=Sarafa%20Bazaar%2C%20Old%20Kasera%20Bakhal%2C%20Sarafa%2C%20Indore%2C%20Madhya%20Pradesh%2C%20India",
+        "Link text": "Location"
+      },
+      "Mr. Beans": {
+        "Subheading": "Mr. Beans",
+        "Paragraph": "For a quieter afternoon, head to this French-style café near the garden. Take a book or invite someone you met on Sunday.",
+        "Label": "Address",
+        "Street": "100 Saket Nagar, beside Saket Garden",
+        "Next line": "Indore",
+        "Link destination": "https://www.google.com/maps/search/?api=1&query=Mr.%20Beans%2C%20100%20Saket%20Nagar%2C%20beside%20Saket%20Garden%2C%20Indore%2C%20Madhya%20Pradesh%2C%20India",
+        "Link text": "Location"
+      },
+      "Rajwada Palace": {
+        "Subheading": "Rajwada Palace",
+        "Paragraph": "Look up at the rows of wooden balconies above the gateway. Come in the late afternoon, then walk over to Sarafa for an evening snack.",
+        "Label": "Address",
+        "Street": "Rajwada, Old Indore",
+        "Next line": "Indore",
+        "Link destination": "https://www.google.com/maps/search/?api=1&query=Rajwada%20Palace%2C%20Rajwada%2C%20Old%20Indore%2C%20Indore%2C%20Madhya%20Pradesh%2C%20India",
+        "Link text": "Location"
+      },
+      "Lal Bagh Palace": {
+        "Subheading": "Lal Bagh Palace",
+        "Paragraph": "Step inside for a glimpse of the Holkar family’s home. Look up at the painted ceilings and leave time for the portraits and coin collection.",
+        "Label": "Address",
+        "Street": "Nai Duniya, Revenue Colony",
+        "Next line": "Indore",
+        "Link destination": "https://www.google.com/maps/search/?api=1&query=Lal%20Bagh%20Palace%2C%20Nai%20Duniya%2C%20Revenue%20Colony%2C%20Indore%2C%20Madhya%20Pradesh%2C%20India",
+        "Link text": "Location"
+      },
+      "Sirpur Lake": {
+        "Subheading": "Sirpur Lake",
+        "Paragraph": "Bring binoculars for a morning of birdwatching. Pause by the reeds and see how many different birds you can spot along the water.",
+        "Label": "Address",
+        "Street": "Sirpur, Dhar Road",
+        "Next line": "Indore",
+        "Link destination": "https://www.google.com/maps/search/?api=1&query=Sirpur%20Lake%2C%20Sirpur%2C%20Dhar%20Road%2C%20Indore%2C%20Madhya%20Pradesh%2C%20India",
+        "Link text": "Location"
+      },
+      "Patalpani Waterfall": {
+        "Subheading": "Patalpani Waterfall",
+        "Paragraph": "From the lookout, follow the stream as it spills over a rocky cliff into the pool below. The green hills frame the falls on either side.",
+        "Label": "Address",
+        "Street": "Near Mhow",
+        "Next line": "Indore district",
+        "Link destination": "https://www.google.com/maps/search/?api=1&query=Patalpani%20Waterfall%2C%20Near%20Mhow%2C%20Indore%20district%2C%20Madhya%20Pradesh%2C%20India",
+        "Link text": "Location"
+      },
+      "Gulawat Lotus Valley": {
+        "Subheading": "Gulawat Lotus Valley",
+        "Paragraph": "Gulawat Lotus Valley lies near Gulawat village in Hatod tehsil, Indore district, Madhya Pradesh. It is the largest lotus valley in Asia. Dense forest surrounds small, lotus-covered ponds fed by the nearby Yashwant Sagar Dam.",
+        "Label": "Address",
+        "Street": "Gulawat, Hatod",
+        "Next line": "Indore district",
+        "Link destination": "https://www.google.com/maps/search/?api=1&query=Gulawat%20Lotus%20Valley%2C%20Gulawat%2C%20Hatod%2C%20Indore%20district%2C%20Madhya%20Pradesh%2C%20India",
+        "Link text": "Location"
+      }
     }
   }
 }

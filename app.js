@@ -258,7 +258,7 @@ if (reachForm) {
   }
   const message = reachForm.elements.message
   function hint(){
-    message.placeholder = group.checked ? 'Which area of Indore do you live in?' : 'What would you like to share?'
+    message.placeholder = group.checked ? message.dataset.group : message.dataset.general
   }
   hint()
   group.addEventListener('change',hint)
@@ -270,10 +270,10 @@ if (reachForm) {
     if(topics) body.push('Interested in: '+topics)
     body.push(data.get('message'), '', 'From,', data.get('name'))
     if(data.get('phone')) body.push('Phone: '+data.get('phone'))
-    const to = 'indoregospelchurch@gmail.com'
+    const to = reachForm.getAttribute('action').slice(7)
     const subject = encodeURIComponent(topics || 'Church enquiry')
     const text = encodeURIComponent(body.join('\r\n'))
-    const web = 'https://mail.google.com/mail/?view=cm&fs=1&to='+to+'&su='+subject+'&body='+text
+    const web = 'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(to)+'&su='+subject+'&body='+text
     const params = 'subject='+subject+'&body='+text
     const help = q('#draftHelp')
     const fallback = help.querySelector('a')
@@ -283,7 +283,7 @@ if (reachForm) {
     hint()
     const ua = navigator.userAgent
     if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
-      location.href = 'googlegmail:///co?to='+to+'&'+params
+      location.href = 'googlegmail:///co?to='+encodeURIComponent(to)+'&'+params
     } else if (/Android/i.test(ua)) {
       location.href = 'intent:'+to+'?'+params+'#Intent;scheme=mailto;package=com.google.android.gm;S.browser_fallback_url='+encodeURIComponent(web)+';end'
     } else {

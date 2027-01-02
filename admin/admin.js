@@ -53,7 +53,7 @@ function controls() {
   el('list').inert = busy || !editor.hidden
   el('add').disabled = busy || !events || !editor.hidden
   const unsaved = dirty || !same(site,savedSite)
-  for (const mark of document.querySelectorAll(':is(#aboutFields,#readings,#galleryFields) summary small')) {
+  for (const mark of document.querySelectorAll(':is(#aboutFields,#readings,#galleryFields,#pageFields) summary small')) {
     mark.hidden = !mark.hasEdits()
   }
   for (const section of document.querySelectorAll('.panel:not(#events)')) section.inert = busy || preparing || !site
@@ -176,6 +176,7 @@ editor.onsubmit = async e=>{
   finally { editor.inert=false }
 }
 const slotInfo = {
+  galleryShare:['Gallery preview','Shown when the gallery link is shared.'],
   home1:['Home · First photo','Main group portrait. A 4:3 photo works best.'],
   home2:['Home · Second photo','Also used behind the home section. Choose a 4:3 photo.'],
   faith:['Faith is better together','The About Us photo on the homepage.'],
@@ -184,7 +185,17 @@ const slotInfo = {
   groupsBanner:['Home Groups · Banner','Wide photo behind the page title.'],
   groupsPhoto:['Home Groups · What to expect','Photo alongside the group description.'],
   kids:['Kids and Teens','Main photo on the Kids and Teens page.'],
-  retreat:['Church Retreat','Wide photo behind the retreat title.']
+  retreat:['Church Retreat','Wide photo behind the retreat title.'],
+  metro:['Just moved to Indore','Photo beside the welcome message.'],
+  guide0:['Explore Indore','Page banner.'],
+  guide1:['Rajwada Palace','Explore Indore'],
+  guide2:['Lal Bagh Palace','Explore Indore'],
+  guide3:['Sirpur Lake','Explore Indore'],
+  guide4:['Patalpani Waterfall','Explore Indore'],
+  guide5:['Gulawat Lotus Valley','Explore Indore'],
+  food0:['Chappan Dukan','Upload a photo to replace the default illustration.'],
+  food2:['Sarafa Bazaar','Upload a photo to replace the default illustration.'],
+  food4:['Mr. Beans','Upload a photo to replace the default illustration.'],
 }
 function page(id) {
   document.querySelector('.publish').hidden=id==='performance'
@@ -231,6 +242,49 @@ function accordion(root){
     return add(fold,'div')
   }
 }
+function renderPages(){
+  const picker=el('pagePicker')
+  const selected=picker.value||'home'
+  const names={home:'Home','home-groups':'Home Groups','kids-teens':'Kids and Teens',
+    'church-retreat':'Church Retreat','reach-out':'Reach Out',gallery:'Gallery',explore:'Explore Indore'}
+  picker.replaceChildren()
+  const root=el('pageFields')
+  const fold=accordion(root)
+  for(const [slug,name] of Object.entries(names)){
+    add(picker,'option',name).value=slug
+    const sections=Object.entries(site.pages[slug])
+    const first={'Home screen':0,'Page heading':0,'Search and sharing':3,Sermons:2,'Upcoming Events':2}
+    sections.sort(([a],[b])=>(first[a]??1)-(first[b]??1))
+    sections.forEach(([title,fields],i)=>{
+      const body=fold('edit-'+slug+'-'+i,title,()=>!same(fields,savedSite.pages[slug][title]))
+      body.parentElement.dataset.slug=slug
+      for(const [key,value] of Object.entries(fields)){
+        const long=/^Paragraph|^Help text/.test(key)
+        const destination=/^Link destination|^Google Maps link$/.test(key)
+        const label=title==='Home screen'?({'Link text':'Plan a Visit button','Link text 2':'Latest Sermon button','Link text 3':'Location text'}[key]||key):key
+        const field=input(body,label,fields,key,long?'textarea':key==='Contact email'?'email':'text',long?16000:destination?2048:500)
+        if(long)field.rows=4
+        if(destination || key.endsWith(' URL'))field.dataset.destination='yes'
+        if(key.endsWith(' URL') || key==='Google Maps link')field.pattern='https://.+'
+        if(key==='Playlist ID')field.pattern='[a-zA-Z0-9_\\-]+'
+        if(key==='Contact email')field.pattern='[a-zA-Z0-9_.+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]+'
+      }
+    })
+  }
+  add(picker,'option','About Us (opens About Us tab)').value='about'
+  picker.value=selected
+  picker.onchange=()=>{
+    if(picker.value==='about'){
+      picker.value=picker.dataset.previous||'home'
+      page('about')
+      return
+    }
+    picker.dataset.previous=picker.value
+    for(const section of root.children)section.hidden=section.dataset.slug!==picker.value
+    el('viewPage').href=picker.value==='home'?'/':'/'+picker.value+'/'
+  }
+  picker.onchange()
+}
 function renderAbout(){
   const addFold=accordion(el('aboutFields'))
   const about=site.about
@@ -245,6 +299,17 @@ function renderAbout(){
   const intro=section('heading','Page heading',['label','title'])
   text(intro,'Church label','label')
   text(intro,'Page title','title')
+  const history=section('history','Church History',['historyPublished','churchHistoryLabel','churchHistoryTitle','founderName','founderBio'],'aboutFounder')
+  const show=add(add(history,'label','Show Church History on About Us '),'input')
+  show.type='checkbox'
+  show.checked=about.historyPublished
+  show.onchange=()=>{about.historyPublished=show.checked;controls()}
+  text(history,'Section label','churchHistoryLabel')
+  text(history,'Heading','churchHistoryTitle')
+  text(history,'Founder’s name','founderName')
+  text(history,'Founder biography','founderBio',10)
+  add(history,'small','The founder photo is hidden on the website when it matches the pastor photo.')
+  photoEditor(history,'aboutFounder','Founder photo')
   const church=section('church','Who we are',['churchLabel','churchTitle','intro'])
   text(church,'Section label','churchLabel')
   text(church,'Heading','churchTitle')
@@ -299,7 +364,8 @@ function photoEditor(parent,key,title,info){
     const undo=add(card,'button','Undo photo change')
     function refresh(){
       img.onerror=()=>{img.onerror=null;img.src=photos.get(item.src)?.url || item.src}
-      img.src=photos.get(item.src)?.url || '/.netlify/images?url='+item.src+'&w=640&fm=webp&q=82'
+      img.hidden=!item.src || (key==='aboutFounder' && item.src===site.photos.aboutPastor.src)
+      if(!img.hidden) img.src=photos.get(item.src)?.url || '/.netlify/images?url='+item.src+'&w=640&fm=webp&q=82'
       undo.hidden=item.src===savedSite.photos[key].src
       releaseUnusedPhotos()
       controls()
@@ -397,6 +463,8 @@ function renderGallery(){
       }
     }
     const undo=add(body,'button','Undo category changes')
+    const title=input(body,'Category title',album,'title')
+    title.addEventListener('input',()=>{undo.hidden=!changed()})
     undo.hidden=!changed()
     undo.onclick=()=>{
       site.gallery[id]=structuredClone(savedSite.gallery[id])
@@ -425,6 +493,7 @@ function renderGallery(){
   }
 }
 function renderSite(){
+  renderPages()
   renderGallery()
   renderSlots()
   renderAbout()
@@ -447,9 +516,10 @@ function validSite(){
   for(const field of document.querySelectorAll('.panel:not(#events) :is(input,textarea)')){
     if (!field.required) continue
     field.setCustomValidity(field.value.trim()?'':'Please fill in this field.')
-    if (field.closest('#about') && field.type==='text' && field.dataset.destination){
+    if (field.dataset.destination){
       try {
-        if (!/^(?:\/(?![\/\\])|https:\/\/)[^\s]*$/.test(field.value) || new URL(field.value,location.origin).protocol!=='https:') throw Error()
+        if(field.closest('#pages') && !field.pattern && /^#[\w-]+$/.test(field.value)) continue
+        if (field.value.includes('\\') || !/^(?:\/(?![\/\\])|https:\/\/)[^\s]*$/.test(field.value) || new URL(field.value,location.origin).protocol!=='https:') throw Error()
       } catch {
         field.setCustomValidity('Enter a site path starting with / or a valid https:// address.')
       }
@@ -457,6 +527,10 @@ function validSite(){
     if (!field.checkValidity()){
       page(field.closest('.panel').id)
       const fold=field.closest('details')
+      if(fold?.dataset.slug){
+        el('pagePicker').value=fold.dataset.slug
+        el('pagePicker').onchange()
+      }
       if(fold) fold.open=true
       field.reportValidity()
       return false
@@ -578,6 +652,7 @@ fetch('/admin/site-content.json',{cache:'no-store'}).then(async response=>{
   savedSite=structuredClone(site)
   renderSite()
   if(location.hash==='#performance') page('performance')
+  if(location.hash==='#pages') page('pages')
   if(location.hash==='#about') page('about')
   if(location.hash==='#gallery') page('gallery')
 }).catch(()=>{notice('Could not load page content. Refresh to try again.')})
@@ -664,6 +739,7 @@ document.addEventListener('visibilitychange',()=>{
 checkIdle()
 
 // Public checks are read-only. A rebuild commits only a run ID, never local drafts.
+const publicOrigin='https://elshaddaichurchofgod.in'
 const paths=['/','/about-us/','/home-groups/','/kids-teens/','/church-retreat/','/gallery/','/explore/','/reach-out/']
 async function inspectPublicSite(){
   const issues=new Set(), pages=new Map(), assets=new Set(), titles=new Set()
@@ -673,6 +749,8 @@ async function inspectPublicSite(){
     return r.text()
   }
   const sitemap=await read('/sitemap.xml').catch(()=>'')
+  const robots=await read('/robots.txt').catch(()=>'')
+  if(!robots.split(/\r?\n/).some(line=>line.trim()==='Sitemap: '+publicOrigin+'/sitemap.xml')) issues.add('robots.txt needs the production sitemap.')
   let count=0
   await Promise.all(paths.map(async path=>{
     try{
@@ -683,7 +761,9 @@ async function inspectPublicSite(){
       titles.add(title)
       if(!doc.querySelector('meta[name="description"]')?.content.trim())issues.add(path+' needs a search description.')
       const url=doc.querySelector('link[rel=canonical]')?.href
-      if(!url||new URL(url).pathname!==path||!sitemap.includes('<loc>'+url+'</loc>'))issues.add(path+' has a canonical URL or sitemap mismatch.')
+      if(doc.querySelector('meta[property="og:url"]')?.content!==publicOrigin+path ||
+         !doc.querySelector('meta[property="og:image"]')?.content.startsWith(publicOrigin+'/'))issues.add(path+' needs production sharing URLs.')
+      if(url!==publicOrigin+path||!sitemap.includes('<loc>'+url+'</loc>'))issues.add(path+' has a canonical URL or sitemap mismatch.')
       if(doc.querySelectorAll('h1').length!==1)issues.add(path+' should have one main heading.')
       for(const img of doc.querySelectorAll('main img[src],main img[data-set]')){
         if(img.closest('noscript'))continue
@@ -732,6 +812,7 @@ async function inspectPublicSite(){
 
 el('runOptimization').onclick=async()=>{
   const runButton=el('runOptimization'), progress=el('runStatus')
+  if(location.origin!==publicOrigin)return progress.textContent='Open the production admin link above to check the live site.'
   const token=el('runKey').value.trim()
   el('runKey').value=''
   el('checks').replaceChildren()
@@ -769,6 +850,7 @@ el('runOptimization').onclick=async()=>{
     }
     progress.textContent='Checking photos, search metadata, links and site files…'
     const data=await report().catch(()=>null)
+    if(data && data.origin!==publicOrigin) throw Error('This build report does not match the production domain.')
     if(data)add(el('checks'),'p','Last build · '+new Date(data.built).toLocaleString()+' · '+data.photos+' photos processed into '+data.versions+' image sizes across the site.')
     else add(el('checks'),'p','The latest build report is unavailable.')
     await inspectPublicSite()
